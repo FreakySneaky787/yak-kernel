@@ -19,6 +19,10 @@ The course continues after 1.1.0: so far it ends with chapter 23 (1.1.0 had chap
   image, frames mapped by the page fault handler on the first touch (and by the system calls that look at a buffer
   in the heap), given back when the break moves down or the program ends; a 32 MiB heap with three touched pages costs
   17 frames. The page fault handler tells a missing page from a protection fault.
+- Chapter 24 – Floating point and SSE state: the FPU and SSE switched on in every CPU (`fpu::init`), an `FpuState` per thread
+  that the scheduler saves and loads at every switch (`FXSAVE`/`FXRSTOR`, eager), new threads start with clean
+  registers; the programs `float`, `fputest` and `xmmpeek`. XSAVE/AVX stay out of the course (the course CPU `qemu64` has
+  neither) until a later chapter.
 - Bug #32: in chapters 20 and 21 a ring 3 program could panic the kernel with `write(0, 0)` (an empty slice from a null
   pointer). Fixed in chapter 20 (a test and the fix, after the release) and in chapter 21 on – see `docs/BUGS.md`.
 
