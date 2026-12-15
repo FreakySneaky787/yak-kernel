@@ -79,7 +79,9 @@ The 512 bytes live in the `Thread`, which is in a `Box` – `FXSAVE` wants its a
 #[derive(Clone)]
 pub struct FpuState(pub [u8; 512]);
 
+#[cfg(test)]
 const FCW: usize = 0;
+#[cfg(test)]
 const MXCSR: usize = 24;
 const XMM0: usize = 160;
 
@@ -89,15 +91,18 @@ impl FpuState {
         DEFAULT_STATE.get().expect("fpu::init ran").clone()
     }
 
+    #[cfg(test)]
     pub fn fcw(&self) -> u16 {
         u16::from_le_bytes([self.0[FCW], self.0[FCW + 1]])
     }
 
+    #[cfg(test)]
     pub fn mxcsr(&self) -> u32 {
         u32::from_le_bytes(self.0[MXCSR..MXCSR + 4].try_into().unwrap())
     }
 
     /// The bytes of `xmm<n>`.
+    #[cfg(test)]
     pub fn xmm(&self, n: usize) -> &[u8] {
         &self.0[XMM0 + 16 * n..XMM0 + 16 * n + 16]
     }

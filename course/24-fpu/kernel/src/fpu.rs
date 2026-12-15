@@ -37,7 +37,8 @@ const CR4_OSXMMEXCPT: u64 = 1 << 10;
 
 /// MXCSR after reset: all SIMD exceptions masked, round to nearest.
 pub const DEFAULT_MXCSR: u32 = 0x1F80;
-/// The x87 control word after `fninit`: all exceptions masked, 64-bit precision.
+/// The x87 control word after `fninit`: all exceptions masked, 64-bit precision (the tests look at it).
+#[cfg(test)]
 pub const DEFAULT_FCW: u16 = 0x037F;
 
 /// The memory image of `fxsave64` (Intel SDM Vol. 1, section 10.5.1): 512 bytes, which the instruction wants aligned
@@ -47,7 +48,9 @@ pub const DEFAULT_FCW: u16 = 0x037F;
 #[derive(Clone)]
 pub struct FpuState(pub [u8; 512]);
 
+#[cfg(test)]
 const FCW: usize = 0;
+#[cfg(test)]
 const MXCSR: usize = 24;
 const XMM0: usize = 160;
 
@@ -57,15 +60,18 @@ impl FpuState {
         DEFAULT_STATE.get().expect("fpu::init ran").clone()
     }
 
+    #[cfg(test)]
     pub fn fcw(&self) -> u16 {
         u16::from_le_bytes([self.0[FCW], self.0[FCW + 1]])
     }
 
+    #[cfg(test)]
     pub fn mxcsr(&self) -> u32 {
         u32::from_le_bytes(self.0[MXCSR..MXCSR + 4].try_into().unwrap())
     }
 
     /// The bytes of `xmm<n>`.
+    #[cfg(test)]
     pub fn xmm(&self, n: usize) -> &[u8] {
         &self.0[XMM0 + 16 * n..XMM0 + 16 * n + 16]
     }
