@@ -23,6 +23,10 @@ The course continues after 1.1.0: so far it ends with chapter 23 (1.1.0 had chap
   that the scheduler saves and loads at every switch (`FXSAVE`/`FXRSTOR`, eager), new threads start with clean
   registers; the programs `float`, `fputest` and `xmmpeek`. XSAVE/AVX stay out of the course (the course CPU `qemu64` has
   neither) until a later chapter.
+- Chapter 25 – Processes: the system calls `spawn` (a program from a file, with arguments on its stack in RDI/RSI), `wait` and
+  `getpid`; a table of children that only the parent may wait on, orphans that the kernel gives back the memory of, an exit
+  status that tells `exit` (0-255) from a CPU fault (0x100 + exception); the programs `echo`, `pid` and `parent`; `run
+  <program> [words]` in the shell.
 - Bug #32: in chapters 20 and 21 a ring 3 program could panic the kernel with `write(0, 0)` (an empty slice from a null
   pointer). Fixed in chapter 20 (a test and the fix, after the release) and in chapter 21 on – see `docs/BUGS.md`.
 
