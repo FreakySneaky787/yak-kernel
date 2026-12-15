@@ -585,8 +585,9 @@ they make YAK smaller than a production system, but they do not break the promis
 **Course (1.1)**
 - The course ends at chapter 20 in release 1.1.0 (my decision of 2026-11-06): ring 3 with one address space and two
   system calls. Chapters 21–23 (address spaces and ELF, files for programs, a heap with demand paging) were added
-  afterwards and are unreleased; so far the course ends with chapter 23. Processes, the floating point state, pipes,
-  signals, the network and hardening are in the reference kernel and its walkthroughs, not yet in the course. No
+  afterwards and are unreleased, as are chapters 24 (floating point and SSE state) and 25 (processes) of 2026-12-15; so far the
+  course ends with chapter 25. The shell as a program, pipes, signals, the network and hardening are in the reference
+  kernel and its walkthroughs, not yet in the course. No
   exercises, diagrams or glossary yet (phase E). Bug #32 (`write(0, 0)`) is fixed in chapter 20 (146 tests now) and in chapters 21 and later.
 - The pilot (chapters 1–4) still waits for its first outside reader.
 

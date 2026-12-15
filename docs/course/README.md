@@ -51,8 +51,8 @@ step at a time. Every chapter ends with a kernel that boots in QEMU and passes i
 | 24 | [Floating point and SSE state](24-fpu.md) | the FPU and SSE switched on in every CPU, a register state per thread that the scheduler saves and loads at every switch (`FXSAVE`/`FXRSTOR`), new threads that start clean – programs calculate with `f64` and cannot see each other's `xmm` registers |
 | 25 | [Processes](25-processes.md) | `spawn` (a program from a file, with arguments), `wait` and `getpid`: a pid and a parent for every program, a table of children that only the parent may wait on, an exit status that tells `exit` from a CPU fault, orphans that the kernel cleans up – and programs that start programs |
 
-So far the course ends with chapter 23 (release 1.1.0 had chapters 1–20; chapters 21–23 were added on 2026-11-27 and are
-not released yet; the plan for chapters 24–36 is in [`docs/ROADMAP.md`](../ROADMAP.md)). The pilot (chapters 1–4) gets a round of feedback from readers, and the chapters
+So far the course ends with chapter 25 (release 1.1.0 had chapters 1–20; chapters 21–23 were added on 2026-11-27 and 24–25
+on 2026-12-15, and none of them is released yet; the plan for chapters 26–36 is in [`docs/ROADMAP.md`](../ROADMAP.md)). The pilot (chapters 1–4) gets a round of feedback from readers, and the chapters
 after it change with what they report. If you get stuck, use the issue form
 [**I got stuck in a course chapter**](https://github.com/FreakySneaky787/yak-kernel/issues/new?template=course-stuck.yml);
 if something was unclear even though it worked, use
