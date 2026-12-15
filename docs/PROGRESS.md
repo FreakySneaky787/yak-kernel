@@ -614,3 +614,13 @@ not come within the 20 s of the end-to-end test, and the two network steps after
 at once when run again and in all 20 runs of the second stress – a boot that was slower than the limit once, not a bug that
 was found. The reference kernel (`kernel/`, `user/`) is unchanged since 1.1.0. Not run: CI on GitHub, `make book`
 (no mdbook here).
+
+**Update 2026-12-15:** chapters 24 (FPU/SSE state) and 25 (processes) are written (C24 and C25 above). So far the course
+ends with chapter 25; chapters 26–36 stay planned. Checked on the final commit: `make course` 25/25 chapters pass
+`make test` (11 minutes here under QEMU TCG – the CI job has 30, so the margin is getting smaller with every chapter);
+`make stress` green on the first run (5 passes with 1/2/4 CPUs, qemu64 and UEFI, 20 end-to-end runs 135/135, soak
+10 rounds 0 failures; 36 minutes). Note what `make stress` covers: it runs the reference kernel (`kernel/`, `user/`),
+which is unchanged since 1.1.0 – so it shows that nothing outside the course moved, not that chapters 24–25 are
+stress-tested; for those the evidence is their own `make test` (195 and 204 tests, also with 1 and 2 CPUs) and the
+counter-checks on their pages. Not run: CI on GitHub for chapters 24–25, `make book` (no mdbook here), and the website
+cannot be reached from this sandbox.
