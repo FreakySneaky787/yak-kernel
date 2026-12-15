@@ -28,6 +28,8 @@
   - [21 – Address spaces and ELF files](course/21-elf.md)
   - [22 – Files for programs](course/22-files.md)
   - [23 – A heap for programs: brk and demand paging](course/23-demand-paging.md)
+  - [24 – Floating point and SSE state](course/24-fpu.md)
+  - [25 – Processes](course/25-processes.md)
 
 # Understand the kernel
 

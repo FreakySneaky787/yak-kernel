@@ -87,6 +87,10 @@ paging) were written, in the order of the list above. So far the course ends wit
 planned as listed (24 FPU/SSE state and 25 processes are next), and nothing is written for them until it is decided to
 continue. They are not part of a release yet.
 
+**Continued again (2026-12-15):** chapters 24 (floating point and SSE state) and 25 (processes) were written. So far the course
+ends with chapter 25; chapters 26–36 stay planned as listed (26 the shell as a program is next), nothing is written for them
+until it is decided to continue.
+
 ### Phase E – polish and growth
 - Exercises per chapter with tests learners can run (`make check` on their branch); solutions = next chapter branch.
 - Diagrams (memory layout, interrupt path, scheduler states), glossary, search (mdBook built-in).

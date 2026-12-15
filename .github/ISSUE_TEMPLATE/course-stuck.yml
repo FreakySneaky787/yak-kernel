@@ -36,6 +36,8 @@ body:
         - 21 – Address spaces and ELF files
         - 22 – Files for programs
         - 23 – A heap for programs: brk and demand paging
+        - 24 – Floating point and SSE state
+        - 25 – Processes
     validations:
       required: true
   - type: dropdown
