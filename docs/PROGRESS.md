@@ -639,3 +639,8 @@ CI run); `make stress` green on the first run (5 passes with 1/2/4 CPUs plus qem
 nothing outside the course moved – not that chapters 26–30 are stress-tested; for those the evidence is their own `make test` (215 to
 286 tests, also with `KERNEL_SMP=1`, `2` and `4`) and the counter-checks on their pages. Chapter 20 and earlier are unchanged by this work.
 Not run: CI on GitHub for chapters 26–30, `make book` (no mdbook here), and the website cannot be reached from this sandbox.
+
+**Chapter 20 fixed after the release (2026-12-22, the owner's decision):** the #34 fix (`console::_print` with interrupts off) and its test
+`printing_happens_with_interrupts_off` are now in chapter 20 too (147 tests). `make test` there passes; without the fix the new test fails
+(`left: Some(true)`); 6 of 6 further runs with `KERNEL_SMP=1` pass. No reference kernel and no other chapter changed. Chapters 3–19 are not affected
+(their handlers print with `serial_println!`, which takes no lock).

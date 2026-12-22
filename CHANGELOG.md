@@ -54,8 +54,8 @@ The course continues after 1.1.0: so far it ends with chapter 30 (1.1.0 had chap
   gateway 10.0.2.2). No interrupts, no UDP/TCP/DHCP, and no system call: a program in ring 3 cannot reach the network yet.
 - Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
   bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
-  chapters 21–26 (#34) and 23–26 (#35), with a test each. Chapter 20 has the same latent #34 and is not changed – see
-  `docs/BUGS.md`.
+  chapters 20–30 (#34) and 23–30 (#35), with a test each. Chapter 20 (released in 1.1.0) got the #34 fix after the release, by the
+  owner's decision – see `docs/BUGS.md`.
 - Bug #32: in chapters 20 and 21 a ring 3 program could panic the kernel with `write(0, 0)` (an empty slice from a null
   pointer). Fixed in chapter 20 (a test and the fix, after the release) and in chapter 21 on – see `docs/BUGS.md`.
 

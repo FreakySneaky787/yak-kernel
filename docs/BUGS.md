@@ -386,7 +386,7 @@ Format: number · date · title, then symptom → cause → fix → test.
 - **Remember:** a test that reads CPU state is as good as the history of that CPU. Which CPU, and what ran on it before,
   decide (see also #31).
 
-### #34 · 2026-12-22 · Course chapters 20–25: with one CPU the kernel can hang in `println!`
+### #34 · 2026-12-22 · Course chapters 20–30: with one CPU the kernel can hang in `println!`
 - **Symptom:** `KERNEL_SMP=1 cargo test` in chapter 25 timed out after 30 s in 6 of 6 runs (and in 9 of 10 runs of the copy
   that became chapter 26), always in or right after `four_parents_with_two_children_each_at_once` (twelve processes, one
   of them stopped by a general protection fault); chapter 24 hung in 2 of 4 runs, chapters 20 to 23 in none of 4. A 90 s
@@ -403,10 +403,11 @@ Format: number · date · title, then symptom → cause → fix → test.
   lock. The reference kernel disables interrupts around its console output (`kernel/src/console.rs`), the course chapters
   did not.
 - **Fix:** `_print` runs the serial write and the console write inside `interrupts::without_interrupts`. **Done in chapters 21 to
-  26** (21–25 were not released; 1.1.0 has chapters 1–20). **Not changed in chapter 20 and before (released in 1.1.0): the
-  same code is there and the same hang is possible in principle - the owner decides** (the tests of chapters 20–23 did not
-  show it in 4 runs each).
-- **Test:** `printing_happens_with_interrupts_off` (chapters 21 to 26, in `console.rs`): the text is formatted while the
+  30** (21–30 were not released; 1.1.0 has chapters 1–20) **and, on the owner's decision of 2026-12-22, in chapter 20** (released in
+  1.1.0: the same code and the same hang possible in principle; the tests of chapters 20–23 did not show it in 4 runs each;
+  after the fix chapter 20 passed 6 of 6 further runs with `KERNEL_SMP=1` – there is no "before" series to compare). **Chapters 3–19 are not
+  affected:** their handlers print with `serial_println!` only, which takes no lock; chapter 20 is the first with a `println!` in a handler.
+- **Test:** `printing_happens_with_interrupts_off` (chapters 20 to 30, in `console.rs`): the text is formatted while the
   console is locked; the test makes `Display` record whether interrupts are on at that moment (they must be off), and checks
   that they are on again afterwards. Counter-check: without `without_interrupts` the test fails
   (`left: Some(true)`). The hang itself: after the fix chapter 25 passed 6 of 6 runs with `KERNEL_SMP=1` (before: 0 of 6) and

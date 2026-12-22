@@ -397,7 +397,7 @@ fn run_program(args: &[String], out: &mut dyn Write) -> Result<(), String> {
 ```
 
 ## The tests
-`make test` runs 167 tests in the kernel (chapter 20: 145); the new ones – and one added later, see "A bug found later" below:
+`make test` runs 167 tests in the kernel (chapter 20: 147); the new ones – and one added later, see "A bug found later" below:
 - `address_space.rs`: a new space has the kernel and nothing else (the kernel's code is at the same frame as in the
   kernel's own tables); the same address leads to different frames in two spaces – and the kernel's own tables never saw
   it; what the kernel maps *later* shows up in a space that already exists; writing crosses page boundaries and stops
@@ -444,8 +444,8 @@ for a lock that nobody could release any more. With four CPUs the holder runs on
 `console::_print` now formats and writes with interrupts off (`interrupts::without_interrupts`), as the reference kernel's
 does. The test `printing_happens_with_interrupts_off` (in `console.rs`) lets a `Display` record whether interrupts are on
 while the text is formatted; without the fix it records `true` and the test fails (`left: Some(true)`). After the fix,
-chapter 25 passed six of six runs with one CPU. Chapter 20 (released in 1.1.0) has the same code and the same latent hang; it is not
-changed – see `docs/BUGS.md`, #34. Chapters 22 to 26 carry the fix; this chapter's count above includes its test.
+chapter 25 passed six of six runs with one CPU. Chapter 20 (released in 1.1.0) had the same code and got the same fix and test afterwards
+(147 tests there) – see `docs/BUGS.md`, #34. Chapters 22 to 30 carry the fix too; this chapter's count above includes its test.
 
 ## Run it
 ```sh

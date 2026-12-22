@@ -233,7 +233,7 @@ fn end_user_program_on_fault(frame: &InterruptStackFrame, what: &'static str) {
 tries `cli`.
 
 ## The tests
-`make test` runs 146 tests in the kernel (145 in release 1.1.0 – the last one was added for bug #32); new:
+`make test` runs 147 tests in the kernel (145 in release 1.1.0 – one was added for bug #32 and one for bug #34); new:
 - `the_user_segments_have_privilege_level_3` (`gdt.rs`);
 - `a_program_writes_and_exits` (the output, exit code 42), `a_program_has_a_stack` (`push 5; pop rdi`);
 - `privileged_instructions_end_the_program` (`cli`), `kernel_memory_is_out_of_reach` (reading a kernel address, and
@@ -255,6 +255,16 @@ The IDT test of chapter 5 knows vector 0x80 now. Four counter-checks, one run ea
   fault the CPU cannot deliver either: a double fault ("last page fault at 0xfffffffffffffff8");
 - `user_bytes` without the early return for length 0 (bug #32): `writing_nothing_is_fine_whatever_the_address` panics with
   `unsafe precondition(s) violated`.
+
+## Two fixes made after the release
+Bug #32 (the empty write, above) and bug #34: `console::_print` took the lock of the console with interrupts *on*. From this
+chapter on a handler prints with `println!` ("Ring 3: general protection fault … the program is ended"), so a timer
+interrupt that takes the CPU from a thread that holds the lock, followed by a program stopped by the CPU, can leave the handler
+waiting for a lock that nobody can release – with one CPU, because there is no other one to let go. `_print` now writes with interrupts off
+(`interrupts::without_interrupts`), and the test `printing_happens_with_interrupts_off` lets a `Display` record whether interrupts are on while
+the text is formatted; without the fix it records `true` and fails. I never saw the hang itself in this chapter (6 of 6 runs with `KERNEL_SMP=1`
+pass after the fix; the same six runs were not made before it – chapters 20 to 23 passed 4 of 4 before) – the fix rests on the cause found in chapter 25, see `docs/BUGS.md`, #34.
+Before this chapter the handlers print with `serial_println!` only, which takes no lock, so the bug cannot occur there.
 
 ## Run it
 ```sh
