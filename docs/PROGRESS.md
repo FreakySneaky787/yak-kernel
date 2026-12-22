@@ -629,3 +629,13 @@ which is unchanged since 1.1.0 – so it shows that nothing outside the course m
 stress-tested; for those the evidence is their own `make test` (195 and 204 tests, also with 1 and 2 CPUs) and the
 counter-checks on their pages. Not run: CI on GitHub for chapters 24–25, `make book` (no mdbook here), and the website
 cannot be reached from this sandbox.
+
+**Update 2026-12-22:** chapters 26 (the shell as a program), 27 (pipes), 28 (signals), 29 (threads and futexes) and 30 (the network)
+are written (C26–C30 above). So far the course ends with chapter 30; chapters 31–36 stay planned. Checked on the final commit:
+`make course` 30/30 chapters pass `make test` (20 minutes 11 seconds here under QEMU TCG – on 2026-12-15 it was 11 minutes for 25
+chapters; the CI job has 30 minutes and I could not see how fast the GitHub runner is, so the margin may be thin – watch the first
+CI run); `make stress` green on the first run (5 passes with 1/2/4 CPUs plus qemu64 and UEFI, soak 10 rounds with 0 failures;
+39 minutes). Same note as before: `make stress` runs the reference kernel (`kernel/`, `user/`), unchanged since 1.1.0, so it shows that
+nothing outside the course moved – not that chapters 26–30 are stress-tested; for those the evidence is their own `make test` (222 to
+286 tests, also with `KERNEL_SMP=1`, `2` and `4`) and the counter-checks on their pages. Chapter 20 and earlier are unchanged by this work.
+Not run: CI on GitHub for chapters 26–30, `make book` (no mdbook here), and the website cannot be reached from this sandbox.
