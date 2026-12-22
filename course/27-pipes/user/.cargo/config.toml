@@ -1,0 +1,11 @@
+# Programs have a target of their own (x86_64-yak-user.json): no operating system, no libc, linked low (small code
+# model), with SSE2 floating point - the kernel keeps the FPU registers apart per thread since chapter 24.
+# `core` is built from source for it (needs the rust-src component, which rust-toolchain.toml asks for).
+[build]
+target = "x86_64-yak-user.json"
+rustflags = ["-C", "link-arg=-Tlinker.ld", "-C", "link-arg=-zmax-page-size=0x1000"]
+
+[unstable]
+build-std = ["core"]
+build-std-features = ["compiler-builtins-mem"]
+json-target-spec = true

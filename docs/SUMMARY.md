@@ -31,6 +31,7 @@
   - [24 – Floating point and SSE state](course/24-fpu.md)
   - [25 – Processes](course/25-processes.md)
   - [26 – The shell as a program](course/26-shell.md)
+  - [27 – Pipes](course/27-pipes.md)
 
 # Understand the kernel
 

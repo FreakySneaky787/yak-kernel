@@ -39,6 +39,7 @@ body:
         - 24 – Floating point and SSE state
         - 25 – Processes
         - 26 – The shell as a program
+        - 27 – Pipes
     validations:
       required: true
   - type: dropdown

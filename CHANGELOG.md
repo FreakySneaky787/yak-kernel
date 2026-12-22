@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 26 (1.1.0 had chapters 1–20).
+The course continues after 1.1.0: so far it ends with chapter 27 (1.1.0 had chapters 1–20).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -31,6 +31,10 @@ The course continues after 1.1.0: so far it ends with chapter 26 (1.1.0 had chap
   at most; no Ctrl+D yet), the first programs in Rust (a `user/` crate with a target of its own, the system calls, `print!`
   and `entry!`), and `/bin/sh`: prompt, words with quotes, `spawn` + `wait`, `[exit N]` or the CPU exception that ended
   a program, builtins `exit` and `help`.
+- Chapter 27 – Pipes: `pipe.rs` (a ring of 4 KiB and two counted ends: a read waits for data or for the last writer to go, a
+  write waits for room or fails with `EPIPE`), the calls `pipe`, `dup` and `dup2`, a descriptor table whose slots hold the
+  console, a file or the end of a pipe (11 slots), descriptors 0–2 that a child inherits at `spawn` and that a program gives
+  up at the moment it ends, a shell with `|`, `<`, `>` and `>>`, and the Rust programs `upper`, `wc` and `count`.
 - Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
   bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
   chapters 21–26 (#34) and 23–26 (#35), with a test each. Chapter 20 has the same latent #34 and is not changed – see
