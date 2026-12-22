@@ -253,7 +253,7 @@ protection fault – and the parent, which sees it, goes on, writes "parent: bot
 The shell's `run` passes the words after the program's name as arguments: `run /bin/echo hello world`.
 
 ## The tests
-`make test` runs 204 tests in the kernel (chapter 24: 195), nine of them new, in `process.rs`. The script program of
+`make test` runs 207 tests in the kernel (chapter 24: 198; both counts include the tests for bugs #34 and #35, see chapters 21 and 23), nine of them new, in `process.rs`. The script program of
 chapter 22 learned two things for them: a call with four arguments, and a pseudo call that does `wait` for what the previous
 call returned – a pid from `spawn`, which the test cannot know in advance.
 - a program starts `/bin/echo` and learns that it ended with 8 (the length of "hi there"), starts it without arguments (0),

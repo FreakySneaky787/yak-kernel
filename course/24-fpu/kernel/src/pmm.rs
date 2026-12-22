@@ -129,8 +129,8 @@ impl<'a> FrameBitmap<'a> {
     }
 }
 
-/// The frame allocator of the kernel. No interrupt handler allocates, so - unlike the keyboard's buffer - its lock
-/// may be taken with interrupts on.
+/// The frame allocator of the kernel. Its lock is taken with interrupts off (`with_frames`): the page fault handler
+/// allocates since chapter 23.
 static PMM: Mutex<Option<FrameBitmap<'static>>> = Mutex::new(None);
 
 /// Where the bitmap lives (physical start, bytes) and how many frames were free at the start - for `kmain`.
@@ -195,9 +195,24 @@ pub fn info() -> Info {
     INFO.lock().expect("pmm::init ran")
 }
 
+/// For the tests: were interrupts ever on while `PMM` was locked?
+#[cfg(test)]
+static INTERRUPTS_ON_WITH_LOCK: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
+
+/// Runs `f` on the frame allocator with interrupts off. Since chapter 23 the page fault handler takes a frame from it,
+/// and a handler that waits for a lock whose holder it interrupted waits for ever, on one CPU (bug #35).
+fn with_frames<T>(f: impl FnOnce(&mut FrameBitmap<'static>) -> T) -> T {
+    crate::interrupts::without_interrupts(|| {
+        let mut guard = PMM.lock();
+        #[cfg(test)]
+        INTERRUPTS_ON_WITH_LOCK.fetch_or(crate::interrupts::enabled(), core::sync::atomic::Ordering::SeqCst);
+        f(guard.as_mut().expect("pmm::init ran"))
+    })
+}
+
 /// One frame of 4 KiB - its contents are whatever was there before.
 pub fn alloc_frame() -> Option<PhysAddr> {
-    PMM.lock().as_mut().expect("pmm::init ran").alloc()
+    with_frames(|frames| frames.alloc())
 }
 
 /// One frame, filled with zeros.
@@ -209,18 +224,34 @@ pub fn alloc_frame_zeroed() -> Option<PhysAddr> {
 
 /// Gives a frame back. Freeing a frame twice, or one that never was one, is always a bug in the kernel: panic.
 pub fn free_frame(frame: PhysAddr) {
-    if let Err(e) = PMM.lock().as_mut().expect("pmm::init ran").free(frame) {
+    if let Err(e) = with_frames(|frames| frames.free(frame)) {
         panic!("free_frame({:#x}): {:?}", frame.0, e);
     }
 }
 
 pub fn free_frames() -> usize {
-    PMM.lock().as_ref().expect("pmm::init ran").free_frames()
+    with_frames(|frames| frames.free_frames())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::sync::atomic::Ordering;
+
+    #[test_case]
+    fn the_allocator_is_locked_with_interrupts_off() {
+        // see `with_frames`: the page fault handler allocates, so nobody may hold the lock with interrupts on (bug #35)
+        assert!(crate::interrupts::enabled(), "a test runs with interrupts on");
+        INTERRUPTS_ON_WITH_LOCK.store(false, Ordering::SeqCst);
+        let frame = alloc_frame().unwrap();
+        let _ = free_frames();
+        free_frame(frame);
+        assert!(
+            !INTERRUPTS_ON_WITH_LOCK.load(Ordering::SeqCst),
+            "interrupts were on while the lock was held"
+        );
+        assert!(crate::interrupts::enabled(), "and they are on again afterwards");
+    }
 
     /// A fake machine of 256 frames (1 MiB) with two usable regions.
     fn fake(bits: &mut [u64; 4]) -> FrameBitmap<'_> {

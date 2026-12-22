@@ -292,7 +292,7 @@ which takes two reads and two writes. Both keep their file descriptors in `rbx` 
 promises to leave alone (the others `int 0x80` may change).
 
 ## The tests
-`make test` runs 178 tests in the kernel (chapter 21: 166). To test many calls with little assembler, the tests drive the
+`make test` runs 179 tests in the kernel (chapter 21: 167; the count of both includes the test for bug #34, see chapter 21). To test many calls with little assembler, the tests drive the
 calls from ring 3 with a **script**: a program that reads a table of calls from its data page (the call, three
 arguments), makes them one after the other, and writes every result over its call. The kernel fills the table, starts the
 program, and when it has ended reads the results out of the program's memory (`Program::join_with`). New:

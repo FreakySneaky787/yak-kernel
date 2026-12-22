@@ -166,7 +166,7 @@ times that they are all still there. The timer interrupts it many times meanwhil
 thread through, the check fails with exit code 1 (a register) or 2 (MXCSR).
 
 ## The tests
-`make test` runs 195 tests in the kernel (chapter 23: 187). New, all in `fpu.rs`:
+`make test` runs 198 tests in the kernel (chapter 23: 190; both counts include the tests for bugs #34 and #35, see chapters 21 and 23). New, all in `fpu.rs`:
 - the FPU and SSE bits are right on every CPU (asked with `smp::run_on`: each CPU has its own control registers);
 - a new thread starts with `FCW = 0x037F`, `MXCSR = 0x1F80` and sixteen clean registers;
 - `save` and `restore` keep `xmm3` and the MXCSR rounding mode, and give them back after somebody else changed them;

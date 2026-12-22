@@ -386,6 +386,55 @@ Format: number · date · title, then symptom → cause → fix → test.
 - **Remember:** a test that reads CPU state is as good as the history of that CPU. Which CPU, and what ran on it before,
   decide (see also #31).
 
+### #34 · 2026-12-22 · Course chapters 20–25: with one CPU the kernel can hang in `println!`
+- **Symptom:** `KERNEL_SMP=1 cargo test` in chapter 25 timed out after 30 s in 6 of 6 runs (and in 9 of 10 runs of the copy
+  that became chapter 26), always in or right after `four_parents_with_two_children_each_at_once` (twelve processes, one
+  of them stopped by a general protection fault); chapter 24 hung in 2 of 4 runs, chapters 20 to 23 in none of 4. A 90 s
+  limit did not help: the test is stuck, not slow. The default of 4 CPUs (`make test`, CI) never showed it, which is why
+  it went unnoticed; an earlier single run of chapter 25 with one CPU had passed.
+- **Diagnosis:** QEMU with `-s`, gdb attached after the hang: the only CPU spins in `spin::Mutex<Option<Console>>::lock`
+  (called from the printing code); `addr2line` resolves the return addresses to the console lock. The holder was not
+  identified directly - the cause below is the one that fits and that the fix removes.
+- **Cause:** `console::_print` locked the console with interrupts *on*. A thread that prints from a system call
+  (`write`, `console_write`) can be taken off the CPU by the timer while it holds the lock; then a thread that prints from a
+  *handler* - the message "Ring 3: general protection fault ... the program is ended" comes from the exception handler,
+  which runs with interrupts off - spins on the lock, and nobody can run the holder again: with one CPU there is no other
+  CPU to do it, and the spinning handler never lets the timer in. With 4 CPUs the holder is on another CPU and releases the
+  lock. The reference kernel disables interrupts around its console output (`kernel/src/console.rs`), the course chapters
+  did not.
+- **Fix:** `_print` runs the serial write and the console write inside `interrupts::without_interrupts`. **Done in chapters 21 to
+  26** (21–25 were not released; 1.1.0 has chapters 1–20). **Not changed in chapter 20 and before (released in 1.1.0): the
+  same code is there and the same hang is possible in principle - the owner decides** (the tests of chapters 20–23 did not
+  show it in 4 runs each).
+- **Test:** `printing_happens_with_interrupts_off` (chapters 21 to 26, in `console.rs`): the text is formatted while the
+  console is locked; the test makes `Display` record whether interrupts are on at that moment (they must be off), and checks
+  that they are on again afterwards. Counter-check: without `without_interrupts` the test fails
+  (`left: Some(true)`). The hang itself: after the fix chapter 25 passed 6 of 6 runs with `KERNEL_SMP=1` (before: 0 of 6) and
+  chapter 24 4 of 4 (before: 2 of 4).
+- **Remember:** a lock that an interrupt handler may take must never be held with interrupts on - and "works with 4 CPUs"
+  says nothing about it. Run the unit tests with `KERNEL_SMP=1` more than once.
+
+### #35 · 2026-12-22 · Course chapters 23–25: with one CPU the page fault handler can wait for ever for a lock
+- **Symptom:** after #34 was fixed, `KERNEL_SMP=1 cargo test` of the chapter 26 copy still timed out in 2 of 6 runs (and once in a later manual loop of 11), right after a test of `demand.rs` (`pages_given_back_are_gone_for_good`, a program that touches its heap while others run). 4 CPUs
+  (`make test`, CI): never.
+- **Diagnosis:** QEMU with `-s` and gdb attached after the hang, with the symbols of the test binary: the only CPU is in
+  `spin::Mutex::lock` on `kernel::paging::LOCK`, called from `paging::map_in` ← `demand::map_fresh` ←
+  `demand::handle_page_fault` ← `interrupts::page_fault`. The holder was not identified directly.
+- **Cause:** chapter 23 made the page fault handler map a heap page on its first touch. The handler runs with interrupts
+  off, and it takes `paging::LOCK` and, for the frame, the lock of the frame allocator (`pmm::PMM`). Threads took both locks
+  with interrupts *on* - `paging.rs` even said "No interrupt handler maps pages, so interrupts may stay on", which stopped
+  being true in chapter 23. A thread that held one when the timer took the CPU from it left the handler waiting for ever (one
+  CPU: nobody else can run the holder). The reference kernel takes both locks with interrupts off.
+- **Fix:** `map_in` and `unmap` run their locked part inside `interrupts::without_interrupts`; the frame allocator's
+  functions go through `with_frames`, which does the same. The comments that said the opposite are corrected. **Done in
+  chapters 23 to 26** (the bug cannot occur earlier: no handler maps pages there).
+- **Test:** `paging::tests::the_tables_are_changed_with_interrupts_off` and `pmm::tests::the_allocator_is_locked_with_interrupts_off`: a
+  flag set inside the locked section records whether interrupts were on; it must stay false. Counter-check (each on its own):
+  without the wrapper the test fails with "interrupts were on while the lock was held". After the fix chapter 26 ran 25 of 25
+  times with one CPU, chapters 23, 24 and 25 8 of 8 each.
+- **Remember:** the same rule as #34 - *a lock that a handler may take must never be held with interrupts on* - and it
+  must be checked again whenever a handler learns to do more (chapter 23: the page fault handler maps).
+
 ## Known pitfalls (not bugs, but worth remembering)
 - **The Limine host utility (`limine bios-install`) needs a C compiler** (`gcc`). It is not required for booting the ISO
   in QEMU with `-cdrom`; it is only needed to make the ISO bootable as a hard disk / USB image.

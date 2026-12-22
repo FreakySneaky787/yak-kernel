@@ -207,7 +207,7 @@ leave:
 ```
 
 ## The tests
-`make test` runs 187 tests in the kernel (chapter 22: 178). The tests of the new calls use the *script* of chapter 22, which
+`make test` runs 190 tests in the kernel (chapter 22: 179; three of the new ones belong to bugs #34 and #35, see "A bug found later" below). The tests of the new calls use the *script* of chapter 22, which
 moved into a file of its own (`script.rs`) and also looks at the program's heap when it ends. New:
 - `brk` starts where the image ends, and the break stays in its limits: `brk(0)`, up by 100 bytes, below the start (twice),
   one byte more than 64 MiB, the end of the address space, exactly 64 MiB, and all of it back;
@@ -238,6 +238,21 @@ The boot check now also runs `/bin/heap`, and types `run /bin/heap`. Counter-che
 - a handler that does not look at bit 0 of the error code: **no test notices**. The jump into the heap still ends the program, because
   `map_fresh` on a page that is there fails and the handler returns false. The line only saves the frame
   the handler would allocate for nothing, and says what the handler means.
+
+## A bug found later (bug #35)
+This chapter made the page fault handler *map pages* – and with that broke a rule that two locks had relied on: "no interrupt
+handler takes us". `paging::LOCK` (one change to the page tables at a time) and the frame allocator's lock were taken by threads
+with interrupts on. A thread that held one when the timer took the CPU from it, and a program that then touched a heap page
+for the first time, left the page fault handler (interrupts off) waiting for a lock whose holder could not run again – with
+one CPU, for ever. `KERNEL_SMP=1 cargo test` showed it: a gdb attached to QEMU found the CPU in `paging::map_in`, called from
+`demand::handle_page_fault`. With the console fixed (chapter 21's note) and one CPU, chapter 26's copy still hung in 2 of 6 runs (and in a later manual loop, once in 11);
+after this fix it hung in none of 25 (and chapters 23 to 25 in none of 8 each).
+
+Both locks are now taken with interrupts off (`map_in` and `unmap` in `paging.rs`, `with_frames` in `pmm.rs`). Two tests
+(`the_tables_are_changed_with_interrupts_off`, `the_allocator_is_locked_with_interrupts_off`) remember whether interrupts were
+ever on while the lock was held; without the fix both fail ("interrupts were on while the lock was held"). The same bug-class as
+#34 (the console, chapter 21): *a lock that a handler may take must never be held with interrupts on.* Chapters 24 to 26
+carry the fix; `docs/BUGS.md`, #35.
 
 ## Run it
 ```sh
