@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 30 (1.1.0 had chapters 1–20). The release of the complete course (chapters 1–36 and phase E) is planned as **YAK 2.0**; the version is still 1.1.0.
+The course continues after 1.1.0: so far it ends with chapter 31 (1.1.0 had chapters 1–20). The release of the complete course (chapters 1–36 and phase E) is planned as **YAK 2.0**; the version is still 1.1.0.
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -52,6 +52,11 @@ The course continues after 1.1.0: so far it ends with chapter 30 (1.1.0 had chap
   Internet checksum of RFC 1071, a `Stack` with a table of eight MAC addresses that answers ARP requests and echo requests and pings with a
   timeout), the shell commands `netinfo` and `ping a.b.c.d`; QEMU runs with `-netdev user -device e1000`, the address is fixed (10.0.2.15,
   gateway 10.0.2.2). No interrupts, no UDP/TCP/DHCP, and no system call: a program in ring 3 cannot reach the network yet.
+- Chapter 31 – UDP and sockets: `udp.rs` (UDP datagrams with the pseudo-header checksum of RFC 768, a table of sockets with ports and queues of 16),
+  `socket.rs` and the system calls `socket`, `bind`, `sendto`, `recvfrom`, `set_timeout` (24–28) with a file descriptor as the handle (`dup` and the end of a program
+  close it correctly), `Stack::udp_send_step` (waits for ARP without holding the lock), `ping` split into steps; QEMU's built-in TFTP server
+  as a real server (`run-qemu.sh` makes `hello.txt` and `numbers.txt`); the program `udp`. Bug #36 (the page tables of the kernel stack area, found by a test that
+  counts free frames): fixed in chapter 31 on by `stack::prepare`.
 - Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
   bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
   chapters 20–30 (#34) and 23–30 (#35), with a test each. Chapter 20 (released in 1.1.0) got the #34 fix after the release, by the

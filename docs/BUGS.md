@@ -436,6 +436,23 @@ Format: number · date · title, then symptom → cause → fix → test.
 - **Remember:** the same rule as #34 - *a lock that a handler may take must never be held with interrupts on* - and it
   must be checked again whenever a handler learns to do more (chapter 23: the page fault handler maps).
 
+### #36 · 2026-12-22 · Course chapters 9–30: the page tables of the kernel stack area are made when needed, so tests that count free frames depend on where the next stack lies
+- **Symptom:** in chapter 31, `KERNEL_SMP=1 cargo test` failed in 8 of 8 runs in `user::tests::...` (the test that starts `/bin/sh` and stops `count | wc` with Ctrl+C):
+  `everything was given back`, one frame short (`left: 26986, right: 26987`). With 2 and 4 CPUs the same tests passed; chapter 30, without the new socket tests, passed with 1 CPU 8 of 8.
+- **Diagnosis:** a test that starts `/bin/udp` 200 times and prints the free frames showed the count falling by one frame every 40–50 programs, even for `/bin/hello`
+  and with no growth of the kernel heap (`heap::mapped()` constant). `stack.rs` says "virtual addresses are plentiful: they are never reused": every stack gets new addresses, and every 512 pages (2 MiB) of
+  them need a new page table, which `paging::unmap` does not give back. A stack of a thread is 8 pages + a guard page: one page table per ~57 stacks. A test that counts frames across a few programs
+  fails whenever such a 2 MiB border lies inside it - which depends on how many stacks all the tests before it used.
+- **Cause:** the frame count of the kernel is not constant while programs run, though nothing is leaked: page tables of the stack area are taken at the moment a stack first lies in a new 2 MiB.
+  I first tried to use the addresses again (a list of stacks given back): with 4 CPUs the kernel then crashed in `demand::tests::programs_give_their_heap_back` (a fetch at address 0 in kernel mode) - another CPU still had the
+  old translation in its TLB, and the chapters have no TLB shootdown. That is why the addresses were never reused.
+- **Fix:** **chapter 31 on:** `stack::prepare()` (after `paging::init`, in the normal and the test boot) makes the page tables of the first 64 MiB of stack addresses: it maps a page at the start of every 2 MiB and
+  unmaps it again - the tables stay. 32 frames at boot; after about 1800 threads the drift starts again. **Chapters 9–30 are not changed** (their tests pass; the fragility is in them as well). Reusing the addresses with a
+  TLB shootdown is planned for chapter 35 (memory reclaim).
+- **Test:** `stack::tests::stacks_made_and_given_back_over_and_over_cost_no_frames_and_no_page_tables` (800 stacks of 9 pages in a loop: not one frame) and the 100-programs test in `socket.rs` (`a_hundred_datagrams_through_the_card_and_back`: not one
+  frame in 90 programs). Counter-check: `prepare` switched off - the 100-programs test fails (`26950` against `26952` with 4 CPUs, `26993` against `26994` with 1). After the fix chapter 31 passed `KERNEL_SMP=1` 8 of 8, `=2` 2 of 2, `=4` 1 of 1.
+- **Remember:** "a frame count is the same before and after" is only true if nothing in between may *grow* a table that is never given back (page tables, the heap). The 100-programs test checks the heap too (`heap::mapped()`).
+
 ## Known pitfalls (not bugs, but worth remembering)
 - **The Limine host utility (`limine bios-install`) needs a C compiler** (`gcc`). It is not required for booting the ISO
   in QEMU with `-cdrom`; it is only needed to make the ISO bootable as a hard disk / USB image.

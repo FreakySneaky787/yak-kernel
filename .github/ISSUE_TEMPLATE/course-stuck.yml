@@ -43,6 +43,7 @@ body:
         - 28 – Signals
         - 29 – Threads and futexes
         - 30 – The network
+        - 31 – UDP and sockets
     validations:
       required: true
   - type: dropdown
