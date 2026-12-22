@@ -91,8 +91,9 @@ continue. They are not part of a release yet.
 ends with chapter 25; chapters 26–36 stay planned as listed (26 the shell as a program is next), nothing is written for them
 until it is decided to continue.
 
-**Continued again (2026-12-22):** chapters 26 (the shell as a program, with the first programs in Rust) and 27 (pipes) were
-written. So far the course ends with chapter 27; chapters 28–36 stay planned as listed (28 signals is next).
+**Continued again (2026-12-22):** chapters 26 (the shell as a program, with the first programs in Rust), 27 (pipes) and 28
+(signals, without handlers) were written. So far the course ends with chapter 28; chapters 29–36 stay planned as listed (29 threads
+and futexes is next).
 
 ### Phase E – polish and growth
 - Exercises per chapter with tests learners can run (`make check` on their branch); solutions = next chapter branch.

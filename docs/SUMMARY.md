@@ -32,6 +32,7 @@
   - [25 – Processes](course/25-processes.md)
   - [26 – The shell as a program](course/26-shell.md)
   - [27 – Pipes](course/27-pipes.md)
+  - [28 – Signals](course/28-signals.md)
 
 # Understand the kernel
 

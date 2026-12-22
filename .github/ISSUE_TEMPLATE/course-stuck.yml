@@ -40,6 +40,7 @@ body:
         - 25 – Processes
         - 26 – The shell as a program
         - 27 – Pipes
+        - 28 – Signals
     validations:
       required: true
   - type: dropdown

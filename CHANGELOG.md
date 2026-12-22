@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 27 (1.1.0 had chapters 1–20).
+The course continues after 1.1.0: so far it ends with chapter 28 (1.1.0 had chapters 1–20).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -35,6 +35,12 @@ The course continues after 1.1.0: so far it ends with chapter 27 (1.1.0 had chap
   write waits for room or fails with `EPIPE`), the calls `pipe`, `dup` and `dup2`, a descriptor table whose slots hold the
   console, a file or the end of a pipe (11 slots), descriptors 0–2 that a child inherits at `spawn` and that a program gives
   up at the moment it ends, a shell with `|`, `<`, `>` and `>>`, and the Rust programs `upper`, `wc` and `count`.
+- Chapter 28 – Signals: `signal.rs` (pending and ignored signals as bits per process, `kill`, `ignore`, `sleep` and `foreground`
+  as system calls 14–17), a program that a signal ended has the status `0x200 + signal`, delivery at the end of every system call
+  and at every timer tick in ring 3, blocking reads of the keyboard and of pipes, writes to a full pipe and `sleep` that give up
+  at once, Ctrl+C in the keyboard handler (`SIGINT` for the children of the foreground process), a shell that reports it, and the
+  Rust programs `spin`, `stubborn` and `killer`. No handlers and no `sigreturn`. A child that its parent waits for stays in the
+  table of children while it is waited for.
 - Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
   bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
   chapters 21–26 (#34) and 23–26 (#35), with a test each. Chapter 20 has the same latent #34 and is not changed – see
