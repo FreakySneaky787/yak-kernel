@@ -34,6 +34,7 @@
   - [27 – Pipes](course/27-pipes.md)
   - [28 – Signals](course/28-signals.md)
   - [29 – Threads and futexes](course/29-threads.md)
+  - [30 – The network: e1000, Ethernet, ARP, IPv4 and ping](course/30-network.md)
 
 # Understand the kernel
 

@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 29 (1.1.0 had chapters 1–20).
+The course continues after 1.1.0: so far it ends with chapter 30 (1.1.0 had chapters 1–20).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -47,6 +47,11 @@ The course continues after 1.1.0: so far it ends with chapter 29 (1.1.0 had chap
   `futex_wake`, system calls 21 and 22, queues by program and address), and in the program library `thread::spawn` with a stack the
   program gives and a `Mutex` on the futex; the program `threads` (four threads count to 400 000 under the mutex). No kernel-made stacks,
   no thread-local storage, no futex timeouts.
+- Chapter 30 – The network: `e1000.rs` (a polling driver for the Intel 82540EM that QEMU emulates: registers mapped from the PCI BAR, a receive
+  ring of 32 and a transmit ring of 8 descriptors with DMA buffers), `net.rs` (Ethernet, ARP, IPv4 and ICMP echo as functions on bytes, the
+  Internet checksum of RFC 1071, a `Stack` with a table of eight MAC addresses that answers ARP requests and echo requests and pings with a
+  timeout), the shell commands `netinfo` and `ping a.b.c.d`; QEMU runs with `-netdev user -device e1000`, the address is fixed (10.0.2.15,
+  gateway 10.0.2.2). No interrupts, no UDP/TCP/DHCP, and no system call: a program in ring 3 cannot reach the network yet.
 - Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
   bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
   chapters 21–26 (#34) and 23–26 (#35), with a test each. Chapter 20 has the same latent #34 and is not changed – see
