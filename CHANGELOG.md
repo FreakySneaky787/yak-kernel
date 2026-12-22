@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 28 (1.1.0 had chapters 1–20).
+The course continues after 1.1.0: so far it ends with chapter 29 (1.1.0 had chapters 1–20).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -41,6 +41,12 @@ The course continues after 1.1.0: so far it ends with chapter 28 (1.1.0 had chap
   at once, Ctrl+C in the keyboard handler (`SIGINT` for the children of the foreground process), a shell that reports it, and the
   Rust programs `spin`, `stubborn` and `killer`. No handlers and no `sigreturn`. A child that its parent waits for stays in the
   table of children while it is waited for.
+- Chapter 29 – Threads and futexes: `thread.rs` (a program is a table of threads on one set of page tables; `pid()` maps a thread to
+  its program; `thread_create`, `thread_exit`, `thread_join`, `gettid` as system calls 18–19, 20 and 23; the program ends as a whole when
+  any thread ends it, and its main thread waits for all the others before the address space goes), `futex.rs` (`futex_wait` and
+  `futex_wake`, system calls 21 and 22, queues by program and address), and in the program library `thread::spawn` with a stack the
+  program gives and a `Mutex` on the futex; the program `threads` (four threads count to 400 000 under the mutex). No kernel-made stacks,
+  no thread-local storage, no futex timeouts.
 - Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
   bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
   chapters 21–26 (#34) and 23–26 (#35), with a test each. Chapter 20 has the same latent #34 and is not changed – see

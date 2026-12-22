@@ -33,6 +33,7 @@
   - [26 – The shell as a program](course/26-shell.md)
   - [27 – Pipes](course/27-pipes.md)
   - [28 – Signals](course/28-signals.md)
+  - [29 – Threads and futexes](course/29-threads.md)
 
 # Understand the kernel
 

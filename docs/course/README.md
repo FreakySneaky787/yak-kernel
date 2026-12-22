@@ -53,9 +53,10 @@ step at a time. Every chapter ends with a kernel that boots in QEMU and passes i
 | 26 | [The shell as a program](26-shell.md) | `read(0, …)` gives a program one edited line from the keyboard; the first programs in Rust (a small `user/` crate) and a shell in ring 3 that starts programs, waits for them and says how they ended. Bugs #34 and #35 (1-CPU hangs in earlier chapters) found and fixed on the way |
 | 27 | [Pipes](27-pipes.md) | `pipe`, `dup` and `dup2`: a ring of 4 KiB with two counted ends, descriptors 0–2 that a child inherits, and a shell with `\|`, `<`, `>` and `>>`; three Rust programs (`upper`, `wc`, `count`) to try it on |
 | 28 | [Signals](28-signals.md) | `kill`, `ignore`, `sleep` and Ctrl+C: a signal ends a program at the end of a system call or at a timer tick, blocked reads and writes give up, the shell hands Ctrl+C to the programs it waits for; no handlers (the limit is named); the programs `spin`, `stubborn` and `killer` |
+| 29 | [Threads and futexes](29-threads.md) | `thread_create`, `thread_exit`, `thread_join`: a program is a table of threads on one set of page tables and ends as a whole; the futex (`futex_wait`/`futex_wake`) and a `Mutex` built on it – four threads count to 400 000 together; the stack is the program's own |
 
-So far the course ends with chapter 28 (release 1.1.0 had chapters 1–20; chapters 21–23 were added on 2026-11-27, 24–25
-on 2026-12-15 and 26–28 on 2026-12-22, and none of them is released yet; the plan for chapters 29–36 is in [`docs/ROADMAP.md`](../ROADMAP.md)). The pilot (chapters 1–4) gets a round of feedback from readers, and the chapters
+So far the course ends with chapter 29 (release 1.1.0 had chapters 1–20; chapters 21–23 were added on 2026-11-27, 24–25
+on 2026-12-15 and 26–29 on 2026-12-22, and none of them is released yet; the plan for chapters 30–36 is in [`docs/ROADMAP.md`](../ROADMAP.md)). The pilot (chapters 1–4) gets a round of feedback from readers, and the chapters
 after it change with what they report. If you get stuck, use the issue form
 [**I got stuck in a course chapter**](https://github.com/FreakySneaky787/yak-kernel/issues/new?template=course-stuck.yml);
 if something was unclear even though it worked, use
