@@ -636,6 +636,6 @@ are written (C26–C30 above). So far the course ends with chapter 30; chapters 
 chapters; the CI job has 30 minutes and I could not see how fast the GitHub runner is, so the margin may be thin – watch the first
 CI run); `make stress` green on the first run (5 passes with 1/2/4 CPUs plus qemu64 and UEFI, soak 10 rounds with 0 failures;
 39 minutes). Same note as before: `make stress` runs the reference kernel (`kernel/`, `user/`), unchanged since 1.1.0, so it shows that
-nothing outside the course moved – not that chapters 26–30 are stress-tested; for those the evidence is their own `make test` (222 to
+nothing outside the course moved – not that chapters 26–30 are stress-tested; for those the evidence is their own `make test` (215 to
 286 tests, also with `KERNEL_SMP=1`, `2` and `4`) and the counter-checks on their pages. Chapter 20 and earlier are unchanged by this work.
 Not run: CI on GitHub for chapters 26–30, `make book` (no mdbook here), and the website cannot be reached from this sandbox.
