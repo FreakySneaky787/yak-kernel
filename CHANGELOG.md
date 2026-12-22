@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 25 (1.1.0 had chapters 1–20).
+The course continues after 1.1.0: so far it ends with chapter 26 (1.1.0 had chapters 1–20).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -27,6 +27,14 @@ The course continues after 1.1.0: so far it ends with chapter 25 (1.1.0 had chap
   `getpid`; a table of children that only the parent may wait on, orphans that the kernel gives back the memory of, an exit
   status that tells `exit` (0-255) from a CPU fault (0x100 + exception); the programs `echo`, `pid` and `parent`; `run
   <program> [words]` in the shell.
+- Chapter 26 – The shell as a program: `read(0, …)` returns one line the user typed (echo and Backspace in the kernel, a line
+  at most; no Ctrl+D yet), the first programs in Rust (a `user/` crate with a target of its own, the system calls, `print!`
+  and `entry!`), and `/bin/sh`: prompt, words with quotes, `spawn` + `wait`, `[exit N]` or the CPU exception that ended
+  a program, builtins `exit` and `help`.
+- Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
+  bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
+  chapters 21–26 (#34) and 23–26 (#35), with a test each. Chapter 20 has the same latent #34 and is not changed – see
+  `docs/BUGS.md`.
 - Bug #32: in chapters 20 and 21 a ring 3 program could panic the kernel with `write(0, 0)` (an empty slice from a null
   pointer). Fixed in chapter 20 (a test and the fix, after the release) and in chapter 21 on – see `docs/BUGS.md`.
 

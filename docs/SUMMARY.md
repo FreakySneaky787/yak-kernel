@@ -30,6 +30,7 @@
   - [23 – A heap for programs: brk and demand paging](course/23-demand-paging.md)
   - [24 – Floating point and SSE state](course/24-fpu.md)
   - [25 – Processes](course/25-processes.md)
+  - [26 – The shell as a program](course/26-shell.md)
 
 # Understand the kernel
 
