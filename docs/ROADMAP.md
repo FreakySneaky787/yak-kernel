@@ -95,6 +95,8 @@ until it is decided to continue.
 (signals, without handlers), 29 (threads and futexes) and 30 (the network: e1000, ARP, IPv4, ping) were written. So far the course ends with chapter 30; chapters 31–36 stay
 planned as listed (31 UDP and sockets is next).
 
+**Release name (my decision, 2026-12-22):** the release that comes when the course is complete (chapters 1–36 and phase E) is **YAK 2.0** – not 1.2.0 and not "YAK FULL 1.0". Until then the version stays 1.1.0 and everything new stays under "Unreleased" in `CHANGELOG.md`.
+
 ### Phase E – polish and growth
 - Exercises per chapter with tests learners can run (`make check` on their branch); solutions = next chapter branch.
 - Diagrams (memory layout, interrupt path, scheduler states), glossary, search (mdBook built-in).

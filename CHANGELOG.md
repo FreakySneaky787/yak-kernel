@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 30 (1.1.0 had chapters 1–20).
+The course continues after 1.1.0: so far it ends with chapter 30 (1.1.0 had chapters 1–20). The release of the complete course (chapters 1–36 and phase E) is planned as **YAK 2.0**; the version is still 1.1.0.
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
