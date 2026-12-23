@@ -44,6 +44,7 @@ body:
         - 29 – Threads and futexes
         - 30 – The network
         - 31 – UDP and sockets
+        - 32 – TCP
     validations:
       required: true
   - type: dropdown

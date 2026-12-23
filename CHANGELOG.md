@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 31 (1.1.0 had chapters 1–20). The release of the complete course (chapters 1–36 and phase E) is planned as **YAK 2.0**; the version is still 1.1.0.
+The course continues after 1.1.0: so far it ends with chapter 32 (1.1.0 had chapters 1–20). The release of the complete course (chapters 1–36 and phase E) is planned as **YAK 2.0**; the version is still 1.1.0.
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -52,6 +52,10 @@ The course continues after 1.1.0: so far it ends with chapter 31 (1.1.0 had chap
   Internet checksum of RFC 1071, a `Stack` with a table of eight MAC addresses that answers ARP requests and echo requests and pings with a
   timeout), the shell commands `netinfo` and `ping a.b.c.d`; QEMU runs with `-netdev user -device e1000`, the address is fixed (10.0.2.15,
   gateway 10.0.2.2). No interrupts, no UDP/TCP/DHCP, and no system call: a program in ring 3 cannot reach the network yet.
+- Chapter 32 – TCP: `tcp.rs` (RFC 9293 as a state machine on bytes: handshake, sequence numbers, window and zero-window probe, retransmission with the RTO of RFC 6298 and Karn's rule,
+  `TIME-WAIT`, challenge ACKs of RFC 5961, simultaneous open and close, a listener with a backlog, a RST for nobody), `stream.rs` and the system calls `connect`, `listen`, `accept`, `shutdown` (29–32);
+  `read`, `write`, `dup`, `close`, `bind`, `set_timeout` also work on a stream socket; a thread of the network (`net::start_worker`) that gives the card and the timers time when no program is in a call;
+  QEMU `guestfwd=tcp:10.0.2.100:7-cmd:cat` as a real TCP server; the program `tcp`; the test timeout of `run-qemu.sh` is 90 s. No congestion control, no out-of-order buffering (see the page).
 - Chapter 31 – UDP and sockets: `udp.rs` (UDP datagrams with the pseudo-header checksum of RFC 768, a table of sockets with ports and queues of 16),
   `socket.rs` and the system calls `socket`, `bind`, `sendto`, `recvfrom`, `set_timeout` (24–28) with a file descriptor as the handle (`dup` and the end of a program
   close it correctly), `Stack::udp_send_step` (waits for ARP without holding the lock), `ping` split into steps; QEMU's built-in TFTP server

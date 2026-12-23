@@ -56,9 +56,10 @@ step at a time. Every chapter ends with a kernel that boots in QEMU and passes i
 | 29 | [Threads and futexes](29-threads.md) | `thread_create`, `thread_exit`, `thread_join`: a program is a table of threads on one set of page tables and ends as a whole; the futex (`futex_wait`/`futex_wake`) and a `Mutex` built on it – four threads count to 400 000 together; the stack is the program's own |
 | 30 | [The network: e1000, Ethernet, ARP, IPv4 and ping](30-network.md) | a driver for the Intel e1000 card (rings, DMA, polling), Ethernet/ARP/IPv4/ICMP-echo packets as functions on bytes with the Internet checksum (RFC 1071), a small stack that learns MAC addresses and answers ARP and ping, the shell commands `netinfo` and `ping` – QEMU's gateway answers |
 | 31 | [UDP and sockets](31-sockets.md) | UDP with its pseudo-header checksum, a table of sockets (ports, queues), the system calls `socket`, `bind`, `sendto`, `recvfrom`, `set_timeout` with a descriptor as the handle; a program that talks to itself over 127.0.0.1 and downloads a file from QEMU's TFTP server |
+| 32 | [TCP](32-tcp.md) | TCP (RFC 9293) as a state machine on bytes: handshake, sequence numbers, window, retransmission with the timer of RFC 6298, `TIME-WAIT`, a listener with a backlog; a thread of the network; the system calls `connect`, `listen`, `accept`, `shutdown` and `read`/`write` on a socket; a program that talks to itself over 127.0.0.1 and to a real echo server behind the card (QEMU `guestfwd`) |
 
-So far the course ends with chapter 31 (release 1.1.0 had chapters 1–20; chapters 21–23 were added on 2026-11-27, 24–25
-on 2026-12-15 and 26–31 on 2026-12-22, and none of them is released yet; the plan for chapters 32–36 is in [`docs/ROADMAP.md`](../ROADMAP.md)). The pilot (chapters 1–4) gets a round of feedback from readers, and the chapters
+So far the course ends with chapter 32 (release 1.1.0 had chapters 1–20; chapters 21–23 were added on 2026-11-27, 24–25
+on 2026-12-15 and 26–32 on 2026-12-22, and none of them is released yet; the plan for chapters 33–36 is in [`docs/ROADMAP.md`](../ROADMAP.md)). The pilot (chapters 1–4) gets a round of feedback from readers, and the chapters
 after it change with what they report. If you get stuck, use the issue form
 [**I got stuck in a course chapter**](https://github.com/FreakySneaky787/yak-kernel/issues/new?template=course-stuck.yml);
 if something was unclear even though it worked, use
