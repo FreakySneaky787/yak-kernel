@@ -39,6 +39,7 @@
   - [32 – TCP](course/32-tcp.md)
   - [33 – DHCP, DNS and HTTP](course/33-dhcp-dns-http.md)
   - [34 – SMEP, SMAP and XSAVE](course/34-smep-smap-xsave.md)
+  - [35 – Giving memory back](course/35-memory-reclaim.md)
 
 # Understand the kernel
 

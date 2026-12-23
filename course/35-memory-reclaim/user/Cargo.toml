@@ -1,0 +1,20 @@
+[package]
+name = "user"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+# The little library every program of the course links against (system calls, print!, _start) ...
+[lib]
+name = "ulib"
+test = false
+bench = false
+
+# ... and the programs: every file src/bin/NAME.rs becomes /bin/NAME on the test disk
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"

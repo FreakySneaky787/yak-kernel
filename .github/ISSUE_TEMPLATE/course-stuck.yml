@@ -47,6 +47,7 @@ body:
         - 32 – TCP
         - 33 – DHCP, DNS and HTTP
         - 34 – SMEP, SMAP and XSAVE
+        - 35 – Giving memory back
     validations:
       required: true
   - type: dropdown
