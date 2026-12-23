@@ -111,33 +111,47 @@ mod tests {
 
     #[test_case]
     fn another_cpu_goes_on_using_a_translation_that_cpu_0_has_dropped_until_it_is_shot_down() {
+        // What a CPU does with a translation it has is its own business: it may *keep* it (that is the danger), but nothing makes it keep
+        // it - another thread's accesses can push it out of the TLB, a switch of the tables flushes it. So the test does not claim that a
+        // given CPU is stale in a given try; it tries up to 50 times and claims that **some CPU was stale in at least one try** (this
+        // is the first version's flaw: it demanded it of every CPU in every try, passed in 11 runs of the SMP series of chapter 35 and failed in
+        // one run of chapter 36 - the number of such runs I made is not large enough to say how often)
+        // - and that after the shootdown **no CPU ever** is, in every try. (The second half is the one the kernel depends on.)
         let cpus = smp::online();
-        let (old, new) = (frame_with(0x01D), frame_with(0x0E7));
-        paging::map(PAGE, old, Flags::DATA).unwrap();
-        // every CPU reads the word: now each has the translation in its TLB
-        for cpu in 0..cpus {
-            assert_eq!(read_on(cpu), 0x01D);
+        let mut stale_seen = false;
+        for _try in 0..50 {
+            let (old, new) = (frame_with(0x01D), frame_with(0x0E7));
+            paging::map(PAGE, old, Flags::DATA).unwrap();
+            // every CPU reads the word: now each has the translation in its TLB
+            for cpu in 0..cpus {
+                assert_eq!(read_on(cpu), 0x01D);
+            }
+            assert_eq!(remap_on_cpu_0(new), old);
+            // CPU 0 made the change and has dropped the old translation itself; the others - if there are others - may not have
+            assert_eq!(read_on(0), 0x0E7, "CPU 0 made the change");
+            for cpu in 1..cpus {
+                if read_on(cpu) == 0x01D {
+                    stale_seen = true;
+                }
+            }
+            // the shootdown: now every CPU sees the new one
+            shootdown(&[PAGE]);
+            for cpu in 0..cpus {
+                assert_eq!(read_on(cpu), 0x0E7, "CPU {} after the shootdown", cpu);
+            }
+            paging::unmap(PAGE);
+            shootdown(&[PAGE]);
+            pmm::free_frame(old);
+            pmm::free_frame(new);
+            if stale_seen && _try >= 4 {
+                break; // seen, and the second half checked a few times
+            }
         }
-        assert_eq!(remap_on_cpu_0(new), old);
-        // CPU 0 sees the new frame. The others - if there are others - the old one: the TLB is per CPU
-        assert_eq!(read_on(0), 0x0E7, "CPU 0 made the change");
-        for cpu in 1..cpus {
-            assert_eq!(
-                read_on(cpu),
-                0x01D,
-                "CPU {} should still hold the old translation: nobody told it",
-                cpu
-            );
-        }
-        // the shootdown: now every CPU sees the new one
-        shootdown(&[PAGE]);
-        for cpu in 0..cpus {
-            assert_eq!(read_on(cpu), 0x0E7, "CPU {} after the shootdown", cpu);
-        }
-        paging::unmap(PAGE);
-        shootdown(&[PAGE]);
-        pmm::free_frame(old);
-        pmm::free_frame(new);
+        assert!(
+            stale_seen || cpus == 1,
+            "in 50 tries not one of the {} CPUs held the old translation - the TLB is per CPU, this should be seen",
+            cpus
+        );
     }
 
     #[test_case]
