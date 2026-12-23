@@ -92,8 +92,8 @@ ends with chapter 25; chapters 26–36 stay planned as listed (26 the shell as a
 until it is decided to continue.
 
 **Continued again (2026-12-22):** chapters 26 (the shell as a program, with the first programs in Rust), 27 (pipes) and 28
-(signals, without handlers), 29 (threads and futexes) and 30 (the network: e1000, ARP, IPv4, ping) and 31 (UDP and sockets) and 32 (TCP) and 33 (DHCP, DNS and HTTP) were written. So far the course ends with chapter 33; chapters 34–36 stay
-planned as listed (34 SMEP/SMAP + XSAVE is next).
+(signals, without handlers), 29 (threads and futexes) and 30 (the network: e1000, ARP, IPv4, ping) and 31 (UDP and sockets) and 32 (TCP) and 33 (DHCP, DNS and HTTP) and 34 (SMEP, SMAP and XSAVE) were written. So far the course ends with chapter 34; chapters 35–36 stay
+planned as listed (35 memory reclaim and guard pages is next).
 
 **Release name (my decision, 2026-12-22):** the release that comes when the course is complete (chapters 1–36 and phase E) is **YAK 2.0** – not 1.2.0 and not "YAK FULL 1.0". Until then the version stays 1.1.0 and everything new stays under "Unreleased" in `CHANGELOG.md`.
 

@@ -46,6 +46,7 @@ body:
         - 31 – UDP and sockets
         - 32 – TCP
         - 33 – DHCP, DNS and HTTP
+        - 34 – SMEP, SMAP and XSAVE
     validations:
       required: true
   - type: dropdown
