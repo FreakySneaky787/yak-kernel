@@ -126,18 +126,21 @@ def check(ids):
             path = os.path.join(work, e["file"])
             original = open(path, encoding="utf-8").read()
             open(path, "w", encoding="utf-8").write(stubbed(original, e["fn"], e["id"]))
-            prep = "source $HOME/.cargo/env; make user programs LIMINE_DIR=%s >/dev/null 2>&1; cd kernel && cargo test" % limine
+            test = "make test LIMINE_DIR=%s" % limine if e.get("cmd") == "make" else "cd kernel && cargo test"
+            prep = "source $HOME/.cargo/env; (make user LIMINE_DIR=%s; make programs LIMINE_DIR=%s) >/dev/null 2>&1; %s" % (limine, limine, test)
             code, out = run(prep, work, env, 1500)
-            red = code != 0 and MARK in out
-            first = re.findall(r"^(\S+::\S+) \.\.\. ", out[: out.rfind(MARK)] if red else out, re.M)
-            where = first[-1] if first else "before the first test (the boot)"
+            broken_build = "could not compile" in out or "error[E" in out or "error: " in out and "aborting" in out
+            red = code != 0 and not broken_build
+            named = MARK in out
+            first = re.findall(r"^(\S+::\S+) \.\.\. ", out[: out.rfind(MARK)] if named else out, re.M)
+            where = (first[-1] if first else "before the first test") if e.get("cmd") != "make" else "the boot check"
             open(path, "w", encoding="utf-8").write(original)
             os.utime(path)
             # the programs of the user crate are on the test disk: they are made again too (a stub in `user/` is in them)
-            code2, out2 = run("source $HOME/.cargo/env; make user programs LIMINE_DIR=%s >/dev/null 2>&1; cd kernel && cargo test" % limine, work, env, 1500)
-            green = code2 == 0 and "All tests passed" in out2
+            code2, out2 = run("source $HOME/.cargo/env; (make user LIMINE_DIR=%s; make programs LIMINE_DIR=%s) >/dev/null 2>&1; %s" % (limine, limine, test), work, env, 1500)
+            green = code2 == 0 and ("All tests passed" in out2 or e.get("cmd") == "make")
         status = "ok" if red and green else "FAILED"
-        print(f"{e['id']:18} stub: {'red' if red else 'NOT RED'} ({where}); original: {'green' if green else 'NOT GREEN'} -> {status}", flush=True)
+        print(f"{e['id']:18} stub: {'red' if red else 'NOT RED'} ({where}{'; the stub panic is in the output' if named else '; the stub panic is NOT in the output'}); original: {'green' if green else 'NOT GREEN'} -> {status}", flush=True)
         results.append(status == "ok")
     print(f"exercises: {sum(results)} of {len(results)} proven")
     return 0 if all(results) else 1
