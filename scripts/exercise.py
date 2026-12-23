@@ -8,6 +8,7 @@ An exercise is a function of a chapter whose body you write again. The chapter's
   scripts/exercise.py stub DIR ID        replace the body of the function of exercise ID in the chapter folder DIR (a copy of course/NN-slug!)
   scripts/exercise.py check [ID ...]     prove for each exercise, in a temporary copy: with the stub the tests are red because of the stub,
                                          with the original body they are green (builds the chapter twice: minutes per exercise)
+  scripts/exercise.py wrong [ID ...]     try the wrong versions of exercises/wrong.json (a chapter copy at a time): red = the tests catch it, GREEN = they do not
   scripts/exercise.py static             only: the exercise list, the files and functions, docs/exercises.md (part of `make docs-check`)
   scripts/exercise.py --selftest
 
@@ -102,6 +103,22 @@ def static():
             problems.append(f"{e['id']}: {err}")
         if f"### {e['title']}" not in page or f"`{e['id']}`" not in page:
             problems.append(f"{e['id']}: not in docs/exercises.md (needs the heading '### {e['title']}' and the id in backticks)")
+    try:
+        variants = json.load(open(os.path.join(ROOT, "exercises", "wrong.json"), encoding="utf-8"))
+    except OSError:
+        variants = []
+    by_id = {e["id"]: e for e in load()}
+    for v in variants:
+        e = by_id.get(v["id"])
+        if e is None:
+            problems.append(f"wrong.json: unknown exercise {v['id']}")
+            continue
+        text = open(os.path.join(ROOT, "course", e["chapter"], e["file"]), encoding="utf-8").read()
+        for old, _ in v["edits"]:
+            if text.count(old) != 1:
+                problems.append(f"wrong.json: '{v['name']}' of {v['id']}: the text to replace is there {text.count(old)} times, not once")
+    if variants and not all(f"`{v['id']}` | {v['name']} |" in page for v in variants):
+        problems.append("wrong.json: a wrong version is not in the table of docs/exercises.md")
     return problems
 
 
@@ -146,6 +163,49 @@ def check(ids):
     return 0 if all(results) else 1
 
 
+def wrong(ids):
+    """Every wrong version of exercises/wrong.json, one chapter copy at a time: red = the chapter's tests catch it, GREEN = they do not."""
+    limine = os.path.join(ROOT, "vendor", "limine")
+    env = dict(os.environ, LIMINE_DIR=limine, KERNEL_TEST_TIMEOUT="120")
+    variants = json.load(open(os.path.join(ROOT, "exercises", "wrong.json"), encoding="utf-8"))
+    by_id = {e["id"]: e for e in load()}
+    done = []
+    for chapter in sorted({by_id[v["id"]]["chapter"] for v in variants}):
+        mine = [v for v in variants if by_id[v["id"]]["chapter"] == chapter and (not ids or v["id"] in ids)]
+        if not mine:
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            work = os.path.join(tmp, chapter)
+            shutil.copytree(os.path.join(ROOT, "course", chapter), work, ignore=shutil.ignore_patterns("target", "build"))
+            for v in mine:
+                e = by_id[v["id"]]
+                path = os.path.join(work, e["file"])
+                original = open(path, encoding="utf-8").read()
+                text = original
+                for old, new in v["edits"]:
+                    assert text.count(old) == 1, (v["id"], v["name"])
+                    text = text.replace(old, new)
+                open(path, "w", encoding="utf-8").write(text)
+                test = "make test LIMINE_DIR=%s" % limine if e.get("cmd") == "make" else "cd kernel && cargo test"
+                code, out = run("source $HOME/.cargo/env; (make user LIMINE_DIR=%s; make programs LIMINE_DIR=%s) >/dev/null 2>&1; %s" % (limine, limine, test), work, env, 900)
+                open(path, "w", encoding="utf-8").write(original)
+                os.utime(path)
+                if "could not compile" in out or "error[E" in out:
+                    verdict, where = "DOES NOT COMPILE", ""
+                elif code == 0 and ("All tests passed" in out or e.get("cmd") == "make"):
+                    verdict, where = "GREEN", ""
+                else:
+                    names = re.findall(r"^(\S+::\S+) \.\.\. ", out, re.M)
+                    verdict = "red"
+                    where = names[-1] if names else ("the boot check" if e.get("cmd") == "make" else "before the first test")
+                    if "timed out" in out.lower() or "timeout" in out.lower() and code in (124, 137):
+                        where += " (timeout)"
+                print(json.dumps({"id": v["id"], "name": v["name"], "verdict": verdict, "where": where}), flush=True)
+                done.append(verdict)
+    print(f"wrong versions: {done.count('red')} red, {done.count('GREEN')} GREEN, {done.count('DOES NOT COMPILE')} do not compile, of {len(done)}")
+    return 0
+
+
 def selftest():
     text = 'pub fn f(x: u8) -> u8 {\n    let s = "}{";\n    if x > 1 { 2 } else { 3 } // }\n}\nfn g() {}\n'
     s = stubbed(text, "f", "t")
@@ -178,6 +238,8 @@ def main():
         text = open(path, encoding="utf-8").read()
         open(path, "w", encoding="utf-8").write(stubbed(text, e["fn"], e["id"]))
         print(f"{path}: the body of `{e['fn']}` is `todo!` now. Run `make test` in {a[1]}.")
+    elif a[:1] == ["wrong"]:
+        sys.exit(wrong(a[1:]))
     elif a[:1] == ["check"]:
         sys.exit(check(a[1:]))
     else:
