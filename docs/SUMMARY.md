@@ -41,6 +41,9 @@
   - [34 – SMEP, SMAP and XSAVE](course/34-smep-smap-xsave.md)
   - [35 – Giving memory back](course/35-memory-reclaim.md)
   - [36 – Testing how a kernel fails](course/36-failure.md)
+- [Exercises](exercises.md)
+- [Diagrams](diagrams.md)
+- [Glossary](glossary.md)
 
 # Understand the kernel
 

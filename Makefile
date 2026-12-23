@@ -105,6 +105,12 @@ docs-check:
 	python3 -I scripts/check-doc-refs.py
 	python3 -I scripts/check-course.py --selftest
 	python3 -I scripts/check-course.py
+	python3 -I scripts/check-diagrams.py --selftest
+	python3 -I scripts/check-diagrams.py
+	python3 -I scripts/check-glossary.py --selftest
+	python3 -I scripts/check-glossary.py
+	python3 -I scripts/exercise.py --selftest
+	python3 -I scripts/exercise.py static
 
 # The course: static checks + `make test` in every chapter folder course/NN-slug/ (scripts/check-course.py)
 course: limine

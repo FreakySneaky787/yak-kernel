@@ -92,8 +92,8 @@ ends with chapter 25; chapters 26–36 stay planned as listed (26 the shell as a
 until it is decided to continue.
 
 **Continued again (2026-12-22):** chapters 26 (the shell as a program, with the first programs in Rust), 27 (pipes) and 28
-(signals, without handlers), 29 (threads and futexes) and 30 (the network: e1000, ARP, IPv4, ping) and 31 (UDP and sockets) and 32 (TCP) and 33 (DHCP, DNS and HTTP) and 34 (SMEP, SMAP and XSAVE) and 35 (giving memory back) and 36 (testing how a kernel fails) were written. The course of the plan, chapters 1–36, is complete; what is left is phase E
-(exercises, diagrams, glossary) and the release YAK 2.0 – both only when it is decided to start them.
+(signals, without handlers), 29 (threads and futexes) and 30 (the network: e1000, ARP, IPv4, ping) and 31 (UDP and sockets) and 32 (TCP) and 33 (DHCP, DNS and HTTP) and 34 (SMEP, SMAP and XSAVE) and 35 (giving memory back) and 36 (testing how a kernel fails) were written. The course of the plan, chapters 1–36, is complete. **Phase E was started on 2026-12-23** with a first version of the three parts (`docs/exercises.md`: 9 exercises, `docs/diagrams.md`: 5 diagrams, `docs/glossary.md`: 67 words, each
+with a script that checks what can be checked); what it does *not* have: exercises for 27 of the 36 chapters, exercises that ask for a design or a bug hunt, a reader who tried them. The release YAK 2.0 only when it is decided.
 
 **Release name (my decision, 2026-12-22):** the release that comes when the course is complete (chapters 1–36 and phase E) is **YAK 2.0** – not 1.2.0 and not "YAK FULL 1.0". Until then the version stays 1.1.0 and everything new stays under "Unreleased" in `CHANGELOG.md`.
 

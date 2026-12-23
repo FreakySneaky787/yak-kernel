@@ -1,0 +1,11 @@
+[
+ {"id": "frame-alloc", "chapter": "08-frames", "file": "kernel/src/pmm.rs", "fn": "alloc", "title": "The lowest free frame"},
+ {"id": "table-indices", "chapter": "09-paging", "file": "kernel/src/paging.rs", "fn": "indices", "title": "Which entry in which table"},
+ {"id": "scancodes", "chapter": "07-keyboard", "file": "kernel/src/scancode.rs", "fn": "feed", "title": "From keyboard bytes to keys"},
+ {"id": "short-name", "chapter": "17-fat32", "file": "kernel/src/fat32.rs", "fn": "short_name", "title": "An 8.3 name as text"},
+ {"id": "internet-checksum", "chapter": "30-network", "file": "kernel/src/net.rs", "fn": "checksum", "title": "The Internet checksum"},
+ {"id": "parse-ip", "chapter": "30-network", "file": "kernel/src/net.rs", "fn": "parse_ip", "title": "\"10.0.2.2\" as four bytes"},
+ {"id": "sequence-before", "chapter": "32-tcp", "file": "kernel/src/tcp.rs", "fn": "before", "title": "Is a sequence number before another?"},
+ {"id": "dns-name", "chapter": "33-dhcp-dns-http", "file": "user/src/dns.rs", "fn": "read_name", "title": "A DNS name with pointers"},
+ {"id": "damage", "chapter": "36-failure", "file": "kernel/src/chaos.rs", "fn": "for_each_damage", "title": "Every damage of a message"}
+]
