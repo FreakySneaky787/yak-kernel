@@ -646,7 +646,7 @@ fn get(host: &str, ip: [u8; 4], port: u16, path: &str) -> u64 {
 `NXDOMAIN` for any other name and an empty answer for any other type.
 
 ## The tests
-`make test` runs 390 tests in the kernel (chapter 32: 353). New: 9 in `dhcp.rs`, 3 in `net.rs` and 25 in `appproto.rs`.
+`make test` runs 391 tests in the kernel (chapter 32: 353). New: 9 in `dhcp.rs`, 3 in `net.rs` and 25 in `appproto.rs` – and one more in `appproto.rs`, `a_name_of_more_than_255_bytes_is_refused_however_much_room_there_is`, added after the exercises showed a gap in the tests, see `docs/exercises.md`.
 
 **DHCP on bytes, with byte strings made by Python** (`kernel/testdata/dhcp-vectors.py`, written for this chapter, not by the code it tests): the DISCOVER has exactly these 300 bytes (fixed fields, cookie, option 53 = 1, option 55 = 1,3,6,51, END, zeros, the broadcast bit) and the REQUEST names the address (50) and the server (54); an OFFER and an ACK are read to
 the numbers that were put in (an ACK with two name servers: the first is taken); a NAK has a type and no lease; a message that is too short, one with another cookie, one of another hardware type, and an option whose length runs past the end are each refused with their own error; options in another order, pad bytes and unknown options give the same lease;

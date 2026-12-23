@@ -210,4 +210,18 @@ mod tests {
                 .all(|&p| p == BACKGROUND)
         }));
     }
+
+    #[test_case]
+    fn scrolling_clears_the_row_that_is_free_again() {
+        let mut pixels = [0u32; STRIDE * H];
+        let mut c = console(&mut pixels);
+        // three full rows, then one letter: the fourth line scrolls everything up, and the bottom row must hold the letter
+        // and nothing from the old row that was copied up from there
+        write!(c, "xxxxxxxxxx\nyyyyyyyyyy\nzzzzzzzzzz\nd").unwrap();
+        assert!(shows(&pixels, 0, 2, 'd'));
+        for column in 1..10 {
+            assert!(shows(&pixels, column, 2, ' '), "column {} of the bottom row", column);
+        }
+        assert!(shows(&pixels, 3, 0, 'y') && shows(&pixels, 3, 1, 'z'));
+    }
 }

@@ -184,7 +184,7 @@ Return at once for no pages. Otherwise (interrupts must be on – `assert!`) mak
 Call `f` with `golden` damaged in every way: cut off after 0, 1, …, len−1 bytes; each single bit flipped; each byte set to `0x00` and to `0xFF` (not when it already is). Return how many versions you made.
 
 ## What the checks saw
-`scripts/exercise.py check`, run on 2026-12-23 on the machine where the chapters were written (QEMU TCG): in every one of the 37 exercises the stub made the chapter's tests (or, for chapter 1, the boot check) red, and the original body made them green again. **Not all by the same run of the tool:** I found a mistake in the tool halfway (for chapters 21–25 it did not build the programs of the test disk, so the first result for five exercises was wrong; it is fixed and those five were run again) and nine were checked with the first version – whose results do not depend on the mistake (chapters 7, 8, 9, 17 have no programs, 30–36 have a `user` crate).
+`scripts/exercise.py check`, run on 2026-12-23 on the machine where the chapters were written (QEMU TCG; the 14 exercises whose chapter got new tests later the same day were run a second time, and their rows are from that run): in every one of the 37 exercises the stub made the chapter's tests (or, for chapter 1, the boot check) red, and the original body made them green again. **Not all by the same run of the tool:** I found a mistake in the tool halfway (for chapters 21–25 it did not build the programs of the test disk, so the first result for five exercises was wrong; it is fixed and those five were run again) and nine were checked with the first version – whose results do not depend on the mistake (chapters 7, 8, 9, 17 have no programs, 30–36 have a `user` crate).
 
 The first red test is shown, because the test harness stops at the first failure – it is not the only test that would go red, and not always the test of the chapter that the function belongs to (a function that the whole kernel uses is first noticed by whichever test comes first in alphabetical order). **"before the first test"** means that the kernel does not even get to its tests: the function is needed to boot (the GDT, the IDT, the first thread, the other CPUs, the cache, the FPU, the ACPI table, the test runner itself). Such an exercise is red *and stays red until it is right*, but the chapter's test of the function itself is only reached after you have a booting kernel.
 
@@ -215,12 +215,12 @@ The first red test is shown, because the test harness stops at the first failure
 | `brk` | 23 | `kernel::demand::tests::a_heap_of_32_mib_costs_the_pages_touched` |
 | `fpu-init` | 24 | before the first test |
 | `wait-child` | 25 | `kernel::process::tests::a_process_has_a_number_and_the_child_knows_its_own` |
-| `user-shell-split` | 26 | `kernel::user::tests::the_shell_ends_with_exit_and_keeps_quotes_together` |
+| `user-shell-split` | 26 | `kernel::user::tests::an_empty_pair_of_quotes_is_a_word_with_nothing_in_it` |
 | `dup2` | 27 | `kernel::files::tests::a_child_writes_into_the_pipe_that_was_its_output` |
 | `take-signal` | 28 | `kernel::demand::tests::a_heap_of_32_mib_costs_the_pages_touched` |
 | `futex-wake` | 29 | `kernel::futex::tests::a_wake_with_nobody_asleep_wakes_nobody` |
 | `internet-checksum` | 30 | `kernel::net::tests::a_packet_that_is_no_good_is_refused_for_the_right_reason` |
-| `parse-ip` | 30 | `kernel::net::tests::a_ping_to_an_address_nobody_has_finds_no_route` |
+| `parse-ip` | 30 | `kernel::net::tests::a_number_has_at_most_three_digits` |
 | `udp-sum` | 31 | `kernel::net::tests::a_datagram_for_nobody_or_with_a_wrong_checksum_is_thrown_away_and_counted` |
 | `sequence-before` | 32 | `kernel::net::tests::a_connection_to_the_gateway_goes_out_in_frames_with_the_bytes_of_rfc_9293_and_791` |
 | `dns-name` | 33 | `kernel::appproto::a_message_that_is_not_the_answer_to_our_question_is_not_taken` |
@@ -240,22 +240,27 @@ For chapter 1 (`serial-write`) the check is the boot check of `make test` (the e
 
 That is three mistakes of my choosing in two of the exercises. For the other 35 see the next section. An exercise of which you doubt that a wrong answer would be red: write the wrong answer and see.
 
+
 ### The other 35 exercises: 82 wrong versions
 
-`scripts/exercise.py wrong` (the versions are in `exercises/wrong.json`, each one is one or two text replacements in the original function) put each wrong version in place of the original, in a temporary copy of the chapter, and ran the chapter's tests. I wrote the wrong versions myself, one to three per exercise, from the contract: the usual off-by-one, the missing check, the swapped piece, the forgotten clean-up. Result of the run on 2026-12-23: **53 of 82 red, 29 GREEN** – none of them failed to compile. Of the 29 green ones, 4 are no real wrong versions (see the table: no difference a program or a test could see), so **25 wrong versions pass all tests of the chapter.**
+`scripts/exercise.py wrong` (the versions are in `exercises/wrong.json`, each one is one or two text replacements in the original function) puts each wrong version in place of the original, in a temporary copy of the chapter, and runs the chapter's tests. I wrote the wrong versions myself, one to three per exercise, from the contract: the usual off-by-one, the missing check, the swapped piece, the forgotten clean-up.
+
+**First run (2026-12-23):** 53 of 82 red, 29 green – none failed to compile. Of the 29, 4 looked equivalent to the original at once, the other 25 I took for gaps in the tests. Trying to close them showed that 4 of the 25 were equivalent too (the table says why).
+
+**Then I closed the gaps I could (17 of the 25)** – a new test (or, for chapters 1 and 2, a check in `run-qemu.sh`) in the chapter of the exercise, each shown to be green with the original code and red with the wrong version – and ran the versions again. Result of the second run: **70 of 82 red, 12 green: 8 without a difference anyone could see and 4 real gaps that are not closed.** New: 12 tests in chapters 3, 5, 12, 14, 18, 19, 20, 26, 30, 33 and 35, and a check each in the `run-qemu.sh` of chapters 1 and 2; the pages of those chapters say so. (Only in these chapters: the later chapters have their own copies of the code and were not given the new tests, so they still have the old gaps.)
 
 | exercise | wrong version | result |
 |---|---|---|
-| `serial-write` | no \r before \n | **GREEN** – the tests do not see it |
-| `test-runner` | the number of tests is wrong | **GREEN** – the tests do not see it |
-| `test-runner` | the last test is not run | **GREEN** – the tests do not see it |
+| `serial-write` | no \r before \n | red: `the boot check` |
+| `test-runner` | the number of tests is wrong | red: `kernel::testing::trivial_assertion` |
+| `test-runner` | the last test is not run | red: `kernel::serial::long_lines_are_sent_completely` |
 | `console-scroll` | the rows are moved down instead of up | red: `kernel::console::tests::a_full_screen_scrolls_up` |
-| `console-scroll` | the bottom row is not cleared | **GREEN** – the tests do not see it |
+| `console-scroll` | the bottom row is not cleared | red: `kernel::console::tests::scrolling_clears_the_row_that_is_free_again` |
 | `tss-descriptor` | type 0xB (busy) instead of 0x9 | red: `before the first test` |
 | `tss-descriptor` | the high half has bits 24.. | red: `kernel::gdt::tests::tss_descriptor_scatters_the_base` |
 | `idt-address` | middle piece from bit 15 | red: `kernel::idt::tests::a_gate_scatters_the_handler_address` |
-| `idt-address` | the gate is a trap gate (interrupts stay on) | **GREEN** – the tests do not see it |
-| `sleep` | waits with a spin loop instead of hlt | **GREEN** – the tests do not see it |
+| `idt-address` | the gate is a trap gate (interrupts stay on) | red: `kernel::idt::tests::a_gate_is_an_interrupt_gate_so_interrupts_stay_off_in_the_handler` |
+| `sleep` | waits with a spin loop instead of hlt | **GREEN** – not closed: only a power meter sees `hlt` against a loop |
 | `sleep` | the deadline is half as far | red: `kernel::time::tests::sleep_never_ends_early` |
 | `scancodes` | the byte after a prefix is not swallowed | red: `kernel::scancode::tests::prefixed_keys_are_skipped` |
 | `scancodes` | Caps Lock also toggles on release | red: `kernel::scancode::tests::caps_lock_toggles_letters_only` |
@@ -269,44 +274,44 @@ That is three mistakes of my choosing in two of the exercises. For the other 35 
 | `heap-grow` | always says true | **GREEN** – no difference: the only caller allocates again afterwards and gets null if nothing was mapped |
 | `shell-words` | '' is no word | red: `kernel::shell::tests::echo_joins_its_words` |
 | `shell-words` | an unclosed quote is accepted | red: `kernel::shell::tests::empty_lines_and_unknown_commands` |
-| `parse-madt` | a CPU that can only be enabled later is not counted | **GREEN** – the tests do not see it |
-| `parse-madt` | the last I/O APIC wins | **GREEN** – the tests do not see it |
-| `parse-madt` | a broken record does not end the walk | **GREEN** – the tests do not see it |
+| `parse-madt` | a CPU that can only be enabled later is not counted | red: `kernel::acpi::tests::a_cpu_that_can_be_enabled_later_counts_and_the_first_io_apic_wins` |
+| `parse-madt` | the last I/O APIC wins | red: `kernel::acpi::tests::a_cpu_that_can_be_enabled_later_counts_and_the_first_io_apic_wins` |
+| `parse-madt` | a broken record does not end the walk | red: `kernel::acpi::tests::a_broken_record_ends_the_walk_without_a_panic` |
 | `first-stack` | entry in r13 | red: `kernel::shell::tests::sleep_checks_its_argument_and_sleeps` |
 | `first-stack` | the stack pointer is one value too high | red: `before the first test` |
-| `wait-online` | does not stop when the CPU is there | **GREEN** – the tests do not see it |
-| `wait-online` | always says true | **GREEN** – the tests do not see it |
-| `kick-idle-cpu` | also this CPU | **GREEN** – the tests do not see it |
-| `kick-idle-cpu` | a busy CPU is kicked too | **GREEN** – the tests do not see it |
+| `wait-online` | does not stop when the CPU is there | red: `kernel::smp::tests::waiting_for_a_cpu_ends_when_it_is_there_and_says_no_when_it_never_comes` |
+| `wait-online` | always says true | red: `kernel::smp::tests::waiting_for_a_cpu_ends_when_it_is_there_and_says_no_when_it_never_comes` |
+| `kick-idle-cpu` | also this CPU | **GREEN** – not closed: the effect is an interrupt that nobody counts - a test needs a counter in the interrupt handler, which is a change of the chapter's code |
+| `kick-idle-cpu` | a busy CPU is kicked too | **GREEN** – not closed, same reason |
 | `check-request` | a length that is no multiple of the sector size passes | red: `kernel::ahci::tests::bad_requests_are_refused` |
 | `check-request` | the last sector of the disk is out of range | red: `kernel::ahci::tests::one_sector_is_read` |
 | `check-request` | a huge lba wraps around | red: `kernel::block::tests::requests_are_checked` |
 | `short-name` | trailing spaces are kept | red: `kernel::fat32::tests::a_big_file_follows_its_chain` |
 | `short-name` | the dot is always there | red: `kernel::fat32::tests::a_directory_can_span_clusters` |
-| `short-name-for` | nine characters are a base | **GREEN** – the tests do not see it |
+| `short-name-for` | nine characters are a base | red: `kernel::fat32::tests::a_short_name_has_eight_characters_at_most_and_three_in_the_extension` |
 | `short-name-for` | mixed case is accepted | red: `kernel::fat32::tests::names_and_paths_are_checked` |
-| `short-name-for` | the first dot, not the last | **GREEN** – the tests do not see it |
-| `cache-keep` | the newest sector is dropped | red: `kernel::block::tests::the_least_recently_used_sector_goes_first` |
-| `cache-keep` | a hit does not renew the time | **GREEN** – the tests do not see it |
-| `cache-keep` | one sector too many | red: `kernel::block::tests::the_least_recently_used_sector_goes_first` |
-| `user-bytes` | no limit at USER_END | **GREEN** – the tests do not see it |
-| `user-bytes` | kernel pages are accepted | **GREEN** – the tests do not see it |
+| `short-name-for` | the first dot, not the last | **GREEN** – no difference: with two dots in a name both ways end in `BadName` |
+| `cache-keep` | the newest sector is dropped | red: `kernel::block::tests::a_write_to_a_cached_sector_makes_it_the_newest_again` |
+| `cache-keep` | a hit does not renew the time | red: `kernel::block::tests::a_write_to_a_cached_sector_makes_it_the_newest_again` |
+| `cache-keep` | one sector too many | red: `kernel::block::tests::a_write_to_a_cached_sector_makes_it_the_newest_again` |
+| `user-bytes` | no limit at USER_END | **GREEN** – no difference: the walk over the pages refuses such addresses itself (the test of the boundary stays green without the check - it is a second lock) |
+| `user-bytes` | kernel pages are accepted | red: `kernel::user::tests::memory_is_the_programs_only_if_its_page_says_user` |
 | `user-bytes` | length 0 is looked at like any other | red: `kernel::user::tests::writing_nothing_is_fine_whatever_the_address` |
 | `page-flags` | writable segments are code | red: `kernel::elf::tests::a_valid_file_is_understood` |
 | `page-flags` | read-only segments are writable | red: `kernel::elf::tests::a_valid_file_is_understood` |
 | `range-allows` | only the user flag is needed | red: `kernel::files::tests::bad_calls_get_an_error_and_change_nothing` |
-| `range-allows` | no limit at USER_END | **GREEN** – the tests do not see it |
+| `range-allows` | no limit at USER_END | **GREEN** – no difference, for the same reason as in `user-bytes` |
 | `brk` | frames are not given back | red: `kernel::demand::tests::pages_given_back_are_gone_for_good` |
 | `brk` | the new break is not stored | red: `kernel::demand::tests::a_heap_of_32_mib_costs_the_pages_touched` |
 | `brk` | one page is not given back | red: `kernel::demand::tests::pages_given_back_are_gone_for_good` |
 | `fpu-init` | CR0.MP is not set | red: `kernel::fpu::tests::the_fpu_and_sse_are_switched_on_in_every_cpu` |
 | `fpu-init` | MXCSR is 0 (all exceptions unmasked) | red: `kernel::fpu::tests::a_new_thread_starts_with_clean_registers_and_default_modes` |
-| `fpu-init` | the xmm registers of the default state are not cleared | **GREEN** – the tests do not see it |
+| `fpu-init` | the xmm registers of the default state are not cleared | **GREEN** – not closed: it shows only if the firmware leaves something in the registers; QEMU's does not |
 | `wait-child` | any process may wait for any child | red: `kernel::process::tests::only_the_parent_can_wait_and_only_once` |
 | `wait-child` | the status is off by one bit | red: `kernel::process::tests::a_process_has_a_number_and_the_child_knows_its_own` |
-| `user-shell-split` | "" is no word | **GREEN** – the tests do not see it |
+| `user-shell-split` | "" is no word | red: `kernel::user::tests::an_empty_pair_of_quotes_is_a_word_with_nothing_in_it` |
 | `user-shell-split` | a space in quotes ends the word | red: `kernel::user::tests::the_shell_ends_with_exit_and_keeps_quotes_together` |
-| `dup2` | dup2(fd, fd) closes the descriptor | **GREEN** – the tests do not see it |
+| `dup2` | dup2(fd, fd) closes the descriptor | **GREEN** – no difference: the copy is made before the old one is dropped, so the number of holders never reaches 0 |
 | `dup2` | answers old instead of new | red: `kernel::files::tests::a_child_writes_into_the_pipe_that_was_its_output` |
 | `take-signal` | the highest pending signal | red: `kernel::signal::tests::a_loop_without_system_calls_is_ended_by_a_signal` |
 | `take-signal` | the signal stays pending | red: `kernel::signal::tests::a_signal_is_recorded_and_taken_once_lowest_first` |
@@ -315,22 +320,22 @@ That is three mistakes of my choosing in two of the exercises. For the other 35 
 | `futex-wake` | says how many it was asked for | red: `kernel::futex::tests::a_wake_with_nobody_asleep_wakes_nobody` |
 | `parse-ip` | a fifth part is accepted | red: `kernel::net::tests::an_address_is_four_numbers_with_dots` |
 | `parse-ip` | a sign is accepted | red: `kernel::net::tests::an_address_is_four_numbers_with_dots` |
-| `parse-ip` | four digits are accepted | **GREEN** – the tests do not see it |
+| `parse-ip` | four digits are accepted | red: `kernel::net::tests::a_number_has_at_most_three_digits` |
 | `udp-sum` | protocol and zero byte swapped | red: `kernel::net::tests::a_datagram_waits_for_the_mac_address_and_then_goes_out_with_the_bytes_of_rfc_768_and_791` |
 | `udp-sum` | the length is not in the pseudo header | red: `kernel::net::tests::a_datagram_waits_for_the_mac_address_and_then_goes_out_with_the_bytes_of_rfc_768_and_791` |
 | `dns-name` | a pointer to itself is followed | red: `kernel::appproto::a_name_is_looked_up_at_a_real_name_server_over_tcp` |
-| `dns-name` | the length of the name is not limited | **GREEN** – the tests do not see it |
+| `dns-name` | the length of the name is not limited | red: `kernel::appproto::a_name_of_more_than_255_bytes_is_refused_however_much_room_there_is` |
 | `dns-name` | the end is where the *last* pointer was | red: `kernel::appproto::an_alias_is_followed_through_pointers_in_the_name_and_in_the_data` |
 | `copy-from-user` | no check that the program may read | red: `kernel::files::tests::bad_calls_get_an_error_and_change_nothing` |
 | `copy-from-user` | copies without opening the door | red: `kernel::appproto::a_hundred_web_pages_one_after_the_other_lose_no_frame_no_socket_and_no_heap` |
 | `shootdown` | not the CPU it runs on... skips CPU 0 | red: `kernel::demand::tests::the_heap_is_data_not_code` |
-| `shootdown` | only CPU 0 | red: `kernel::demand::tests::the_heap_is_data_not_code` |
-| `shootdown` | no counting of shootdowns | **GREEN** – the tests do not see it |
+| `shootdown` | only CPU 0 | red: `kernel::demand::tests::pages_given_back_are_gone_for_good` |
+| `shootdown` | no counting of shootdowns | red: `kernel::tlb::tests::every_shootdown_is_counted_and_asking_for_no_pages_is_not_one` |
 | `damage` | the empty message is not made | red: `kernel::chaos::tests::the_damage_makes_what_it_says` |
 | `damage` | bytes are not set to 0xFF | red: `kernel::chaos::tests::the_damage_makes_what_it_says` |
 
 What this says, and what not:
-- **25 real gaps in the tests, found by trying.** For these exercises "the tests are green" does *not* mean that the function is right: read the contract. The gaps are in all kinds of places – a boundary that is never crossed (`USER_END`, a 9-character name, a 4-digit number), a second table that is never parsed (`parse_madt`: several I/O APICs, a broken record), things only a stopwatch or a second CPU would see (`sleep` with `hlt`, `wait_online`, `kick_idle_cpu`), and output that nobody compares byte by byte (`\r` before `\n`).
-- **I did not close these gaps.** The chapters up to 20 are not changed after the fact without need; for the later ones a stronger test would have to be added and proved with a counter-check like all the others. That is work for a next step, not something this table has done.
+- **4 wrong versions still pass all tests** – `sleep` (`hlt` against a loop), `kick-idle-cpu` (two versions) and the clean xmm registers of `fpu-init`. For these exercises "the tests are green" does *not* mean that the function is right: read the contract. I did not close them because that would not be a test but a change of the chapter's code (a counter in the interrupt handler, a way to dirty the registers before the first boot).
+- **8 green ones are no gaps** (the table says why for each) – except that "no difference" is my reading of the code, not something I proved, and for `frame-alloc` I say so.
 - **Red is not the same as red for the right reason.** The table names the first red test; for some versions that test is far from the function (the harness stops at the first failure). Some red results can be a hang that the 120 s limit ended (`dns-name` with the pointer to itself is one of them – a loop that never ends is a failure too, but not a nice one).
-- **82 wrong versions of my own choice** are a sample, not a proof of anything about the 35 exercises beyond the cases tried. Nobody else has tried to find a version that passes.
+- **The new tests were written by the same person who wrote the wrong versions**, and each was shown to catch the one version it was written for. That is not a proof that they catch other wrong versions of the same function. 82 wrong versions of my own choice are a sample; nobody else has tried to find a version that passes.

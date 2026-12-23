@@ -179,7 +179,7 @@ pub fn provoke_double_fault() -> ! {
 ```
 
 ## The tests
-`make test` now runs 22 tests in the kernel; six are new:
+`make test` now runs 23 tests in the kernel; six are new – and a seventh, `a_gate_is_an_interrupt_gate_so_interrupts_stay_off_in_the_handler`, added after the exercises showed a gap in the tests, see `docs/exercises.md` (a trap gate instead of an interrupt gate passed the other tests):
 - `a_gate_scatters_the_handler_address` – the bit puzzle of step 1 with a known address;
 - `idtr_points_to_our_table` – `sidt` returns our table, 256 × 16 bytes;
 - `breakpoints_return` – two `int3`, the counter goes up by two, and the test goes on;

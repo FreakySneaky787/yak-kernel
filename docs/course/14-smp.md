@@ -107,7 +107,7 @@ SSE/FPU and syscalls switched on per CPU, and TLB shootdowns – when one CPU ch
 their cached copy of it.
 
 ## The tests
-`make test` now runs 96 tests in the kernel; four are new:
+`make test` now runs 97 tests in the kernel; four are new, and a fifth, `waiting_for_a_cpu_ends_when_it_is_there_and_says_no_when_it_never_comes`, was added after the exercises showed a gap in the tests, see `docs/exercises.md`:
 - `every_cpu_of_the_madt_runs` – as many CPUs online as the MADT lists;
 - `a_job_runs_on_the_cpu_it_was_sent_to` – each CPU answers with its own number and APIC ID, has the TSS loaded,
   and a GDT at an address of its own; there is no CPU 8;

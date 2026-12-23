@@ -376,7 +376,7 @@ _start:
 Both use AVX instructions (`vmovdqu ymm…`); a CPU without AVX kills them with *invalid opcode* – which is the right result there (below).
 
 ## The tests
-`make test` runs 403 tests in the kernel (chapter 33: 390). New: 6 in `uaccess.rs` and 7 in `fpu.rs`; `user.rs`'s tests of the range checks now use `uaccess::readable`.
+`make test` runs 403 tests in the kernel (chapter 33: 391). New: 6 in `uaccess.rs` and 7 in `fpu.rs`; `user.rs`'s tests of the range checks now use `uaccess::readable`.
 
 **SMEP, SMAP and the copy** (`uaccess.rs`):
 - `the_cpu_offers_smep_and_smap_and_every_cpu_has_them_switched_on`: CPUID says yes (else the test *fails*, with the message that `run-qemu.sh` asks QEMU for it), and CR4 of **every** CPU – read on that CPU through `smp::run_on` – has bits 20 and 21.

@@ -311,7 +311,7 @@ fn tftp(name: &str) -> u64 {
 ```
 
 ## The tests
-`make test` runs 313 tests in the kernel (chapter 30: 286). New: 10 in `udp.rs`, 5 in `net.rs`, 11 in `socket.rs` and one in `stack.rs` (see "What can go wrong"):
+`make test` runs 313 tests in the kernel (chapter 30: 287). New: 10 in `udp.rs`, 5 in `net.rs`, 11 in `socket.rs` and one in `stack.rs` (see "What can go wrong"):
 
 **On bytes, with byte strings made by a separate implementation** (Python, written for this chapter – not by the functions they test), `udp.rs`:
 - a datagram has the bytes of RFC 768: the read request for `hello.txt` (checksum 0xa325), one with an odd number of data bytes (the pseudo header sum pads with a zero byte), one without data on 127.0.0.1;

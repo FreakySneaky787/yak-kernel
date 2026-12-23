@@ -397,7 +397,7 @@ fn run_program(args: &[String], out: &mut dyn Write) -> Result<(), String> {
 ```
 
 ## The tests
-`make test` runs 167 tests in the kernel (chapter 20: 147); the new ones – and one added later, see "A bug found later" below:
+`make test` runs 167 tests in the kernel (chapter 20: 148); the new ones – and one added later, see "A bug found later" below:
 - `address_space.rs`: a new space has the kernel and nothing else (the kernel's code is at the same frame as in the
   kernel's own tables); the same address leads to different frames in two spaces – and the kernel's own tables never saw
   it; what the kernel maps *later* shows up in a space that already exists; writing crosses page boundaries and stops

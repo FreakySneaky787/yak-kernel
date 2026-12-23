@@ -146,8 +146,8 @@ stride of 88 pixels for an 80-pixel-wide picture, so that a pitch mistake shows 
 ```
 
 `shows` compares a cell with the font's glyph, pixel by pixel. Together with tests for placement, wrapping, the
-padding right of the picture and the font parser, `make test` now runs 12 tests. One of them works on the real
-framebuffer: the console must cover the whole screen Limine gave us.
+padding right of the picture and the font parser, `make test` now runs 13 tests. One of them works on the real
+framebuffer: the console must cover the whole screen Limine gave us. One more, `scrolling_clears_the_row_that_is_free_again`, was added after the exercises showed a gap in the tests, see `docs/exercises.md` (a scroll that forgot to clear the bottom row passed all the others).
 
 ## Run it
 ```sh

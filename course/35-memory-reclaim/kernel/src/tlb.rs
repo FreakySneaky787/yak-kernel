@@ -198,4 +198,13 @@ mod tests {
         }
         assert_eq!(done.load(core::sync::atomic::Ordering::SeqCst), 4);
     }
+
+    #[test_case]
+    fn every_shootdown_is_counted_and_asking_for_no_pages_is_not_one() {
+        let before = count();
+        shootdown(&[]);
+        assert_eq!(count(), before, "no pages, no shootdown");
+        shootdown(&[PAGE]);
+        assert!(count() > before, "a shootdown that nobody counted");
+    }
 }

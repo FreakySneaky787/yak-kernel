@@ -142,7 +142,7 @@ thread blocked *first* and asks `done` second: an interrupt before the question 
 finds the thread blocked and wakes it. Without MSI, or with interrupts off on this CPU, the driver polls as before.
 
 ## The tests
-`make test` runs 137 tests in the kernel; new:
+`make test` runs 138 tests in the kernel (one of them, `a_write_to_a_cached_sector_makes_it_the_newest_again`, was added after the exercises showed a gap in the tests, see `docs/exercises.md`); new:
 - `the_cache_reads_a_sector_once` (runs of missing sectors become one read; hits and misses counted),
   `writes_go_through_to_the_device`, `the_least_recently_used_sector_goes_first` – on a counting disk in RAM;
 - `the_sata_controller_has_msi` (the capability list, MSI switched on), `commands_end_by_interrupt` (16 commands,

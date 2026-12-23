@@ -233,7 +233,7 @@ fn end_user_program_on_fault(frame: &InterruptStackFrame, what: &'static str) {
 tries `cli`.
 
 ## The tests
-`make test` runs 147 tests in the kernel (145 in release 1.1.0 – one was added for bug #32 and one for bug #34); new:
+`make test` runs 148 tests in the kernel (145 in release 1.1.0 – one was added for bug #32 and one for bug #34, and `memory_is_the_programs_only_if_its_page_says_user` was added after the exercises showed a gap in the tests, see `docs/exercises.md`); new:
 - `the_user_segments_have_privilege_level_3` (`gdt.rs`);
 - `a_program_writes_and_exits` (the output, exit code 42), `a_program_has_a_stack` (`push 5; pop rdi`);
 - `privileged_instructions_end_the_program` (`cli`), `kernel_memory_is_out_of_reach` (reading a kernel address, and

@@ -443,7 +443,7 @@ mcopy -i "$IMG" build/programs/* build/user/bin/* ::/bin/
 Rust and assembler programs live side by side, and `spawn` does not know which is which: both are ELF files.
 
 ## The tests
-`make test` runs 215 tests in the kernel (chapter 25: 207), eight of them new – six for descriptor 0 in `files.rs`, two for the shell in
+`make test` runs 216 tests in the kernel (chapter 25: 207), eight of them new (and `an_empty_pair_of_quotes_is_a_word_with_nothing_in_it` was added after the exercises showed a gap in the tests, see `docs/exercises.md`) – six for descriptor 0 in `files.rs`, two for the shell in
 `user.rs`. One existing test changed: the "bad calls" test read descriptor 0 and expected the end of input (0); now that read would
 wait for a line, so it hands the keyboard a buffer in the kernel and expects `EFAULT`.
 

@@ -44,9 +44,18 @@ run)
     ;;
 test)
     set +e
-    timeout --foreground "$TIMEOUT" "${QEMU[@]}" -display none -serial stdio
-    code=$?
+    timeout --foreground "$TIMEOUT" "${QEMU[@]}" -display none -serial stdio | tee build/test.log
+    code=${PIPESTATUS[0]}
     set -e
+    # the runner says how many tests it runs, and every one of them says [ok]: a runner that skips one has to fail
+    if [[ $code == 33 ]]; then
+        declared=$(sed -n 's/^Running \([0-9][0-9]*\) tests.*/\1/p' build/test.log | head -1)
+        passed=$(grep -o '\[ok\]' build/test.log | wc -l)
+        if [[ "$declared" != "$passed" ]]; then
+            echo "[test] FAIL: the runner announced ${declared:-no} tests, and ${passed} said [ok]"
+            exit 1
+        fi
+    fi
     case $code in
         33)  echo "[test] PASS"; exit 0 ;;  # 0x10: all tests passed
         124) echo "[test] FAIL: timeout after ${TIMEOUT}s - a test hangs?"; exit 1 ;;

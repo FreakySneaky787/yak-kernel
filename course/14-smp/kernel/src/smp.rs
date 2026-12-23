@@ -362,4 +362,22 @@ mod tests {
         assert!(frame.0 != 0 && frame.0 < MIB);
         assert_eq!(paging::translate(frame.0), None); // the identity mapping was only for the start
     }
+
+    #[test_case]
+    fn waiting_for_a_cpu_ends_when_it_is_there_and_says_no_when_it_never_comes() {
+        // CPU 0 is online: no waiting at all (the limit of 2 s would be 200 ticks)
+        let start = time::ticks();
+        assert!(wait_online(0, 2000));
+        assert!(
+            time::ticks() - start < 5,
+            "waited {} ticks for a CPU that is there",
+            time::ticks() - start
+        );
+        // a CPU number that no CPU has: after the time it says no - and it does wait that long
+        if online() < MAX_CPUS {
+            let start = time::ticks();
+            assert!(!wait_online(online(), 50));
+            assert!(time::ticks() - start >= time::ticks_for(50) - 1);
+        }
+    }
 }

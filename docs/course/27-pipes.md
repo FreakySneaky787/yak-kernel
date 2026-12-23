@@ -751,7 +751,7 @@ disk. (There is no Rust `echo` and `cat`: `/bin/echo` and `/bin/cat` are the ass
 not write a newline and exits with the length of its arguments, so `echo hi | upper` ends with a report `[exit 2]`.)
 
 ## The tests
-`make test` runs 233 tests in the kernel (chapter 26: 215). New:
+`make test` runs 233 tests in the kernel (chapter 26: 216). New:
 
 **`pipe.rs`** (the pipe on its own, with kernel threads as the two programs):
 - what is written is read in order, and a read gives what there is, not what was asked for;

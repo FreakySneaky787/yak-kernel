@@ -180,4 +180,13 @@ mod tests {
         assert_eq!(base, crate::interrupts::idt() as *const _ as u64);
         assert_eq!(limit as usize, 256 * 16 - 1);
     }
+
+    #[test_case]
+    fn a_gate_is_an_interrupt_gate_so_interrupts_stay_off_in_the_handler() {
+        let mut entry = Entry::missing();
+        entry.set_address(0xFFFF_FFFF_8012_3456);
+        // the low four bits are the gate type: 0xE interrupt gate (clears IF), 0xF trap gate (leaves it)
+        assert_eq!(entry.type_attr & 0x0F, 0xE);
+        assert_eq!(entry.type_attr & 0x60, 0, "ring 0 only");
+    }
 }

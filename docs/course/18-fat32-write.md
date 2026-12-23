@@ -166,7 +166,7 @@ if ! fsck.fat -n "$IMG" > build/fsck.log 2>&1; then
 it), and after the boot check, which types `write hi.txt hello disk`, `append hi.txt and more` and `cat hi.txt`.
 
 ## The tests
-`make test` runs 132 tests in the kernel; new:
+`make test` runs 133 tests in the kernel (one of them, `a_short_name_has_eight_characters_at_most_and_three_in_the_extension`, was added after the exercises showed a gap in the tests, see `docs/exercises.md`); new:
 - `a_new_file_is_written_and_read_back` (also by a second, fresh mount), `replacing_a_file_gives_its_clusters_back`
   (6 clusters → 1 → none, the free count follows), `append_fills_the_last_cluster_then_grows`;
 - `directories_are_made_and_grow` (20 files: the directory grows to 2 clusters; a directory in it),

@@ -1107,4 +1107,11 @@ mod tests {
             assert!(out.starts_with("ping: "), "{}: {}", wrong, out);
         }
     }
+
+    #[test_case]
+    fn a_number_has_at_most_three_digits() {
+        assert_eq!(parse_ip("10.0.2.002"), Some([10, 0, 2, 2]));
+        assert_eq!(parse_ip("10.0.2.0002"), None);
+        assert_eq!(parse_ip("0010.0.2.2"), None);
+    }
 }

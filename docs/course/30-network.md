@@ -411,7 +411,7 @@ card: sleep a millisecond.
 `-netdev user,id=net0 -device e1000,netdev=net0`.
 
 ## The tests
-`make test` runs 286 tests in the kernel (chapter 29: 265). New, in `net.rs`:
+`make test` runs 287 tests in the kernel (chapter 29: 265; `a_number_has_at_most_three_digits` was added after the exercises showed a gap in the tests, see `docs/exercises.md`). New, in `net.rs`:
 
 **On bytes, with byte strings made by a separate implementation** (a few lines of Python that I wrote for this chapter – not by the functions they test):
 - the checksum is the one of RFC 1071: the RFC's own example `00 01 f2 03 f4 f5 f6 f7` has the sum 0xddf2 and so the checksum 0x220d; an odd last byte is

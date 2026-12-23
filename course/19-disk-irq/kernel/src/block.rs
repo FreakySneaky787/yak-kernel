@@ -255,4 +255,24 @@ mod tests {
         cache.read(1, &mut buf).unwrap();
         assert_eq!(cache.device.reads, reads + 1, "1 was dropped");
     }
+
+    #[test_case]
+    fn a_write_to_a_cached_sector_makes_it_the_newest_again() {
+        let mut cache = BlockCache::new(Counting::new(16), 4);
+        let mut buf = [0u8; SECTOR_SIZE];
+        for lba in 0..4 {
+            cache.read(lba, &mut buf).unwrap();
+        }
+        cache.write(0, &[7u8; SECTOR_SIZE]).unwrap(); // 0 was the oldest: now it is the newest, and 1 the oldest
+        cache.read(9, &mut buf).unwrap(); // the cache is full: 1 goes
+        let reads = cache.device.reads;
+        cache.read(0, &mut buf).unwrap();
+        assert_eq!(
+            (cache.device.reads, buf[0]),
+            (reads, 7),
+            "0 is still there, with the new data"
+        );
+        cache.read(1, &mut buf).unwrap();
+        assert_eq!(cache.device.reads, reads + 1, "1 was dropped");
+    }
 }

@@ -738,3 +738,15 @@ fn a_hundred_web_pages_one_after_the_other_lose_no_frame_no_socket_and_no_heap()
         (0, 0, (0, 0))
     );
 }
+
+#[test_case]
+fn a_name_of_more_than_255_bytes_is_refused_however_much_room_there_is() {
+    let mut message = alloc::vec![0u8; 12];
+    for _ in 0..5 {
+        message.push(63);
+        message.extend_from_slice(&[b'a'; 63]);
+    }
+    message.push(0);
+    let mut text = [0u8; 512];
+    assert_eq!(dns::read_name(&message, 12, &mut text), Err(DnsError::Malformed));
+}

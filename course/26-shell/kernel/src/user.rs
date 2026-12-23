@@ -715,6 +715,15 @@ mod tests {
     }
 
     #[test_case]
+    fn an_empty_pair_of_quotes_is_a_word_with_nothing_in_it() {
+        OUTPUT.lock().clear();
+        // the two spaces of the output are the empty word between "a" and "b"
+        crate::keyboard::type_text("echo a \"\" b\nexit\n");
+        assert_eq!(run_file("/bin/sh").unwrap(), Exit::Code(0));
+        assert_eq!(*OUTPUT.lock(), "sh> echo a \"\" b\na  b[exit 4]\nsh> exit\n");
+    }
+
+    #[test_case]
     fn a_program_that_cannot_start_leaves_nothing_behind() {
         let free = pmm::free_frames();
         assert!(matches!(
