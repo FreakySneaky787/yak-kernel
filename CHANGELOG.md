@@ -1,7 +1,7 @@
 # Changelog
 
-## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 32 (1.1.0 had chapters 1–20). The release of the complete course (chapters 1–36 and phase E) is planned as **YAK 2.0**; the version is still 1.1.0.
+## 2.0.0 (2026-12-23)
+The release of the complete course: chapters 1–36 (1.1.0 had chapters 1–20) and the first version of phase E (exercises, diagrams, glossary). **The reference kernel (`kernel/`, `user/`) is the one of 1.1.0** – `git diff v1.1.0..HEAD -- kernel user` shows only the version number; the new major version is for the course, which now goes from the first boot to TCP, DNS, SMEP/SMAP and a test of how the kernel fails. What the course does not have (see `docs/PROGRESS.md`, "Known limitations"): a reader who has worked through it, exercises that ask for a design or a bug hunt, a look at the rendered pages by a person (mdBook builds all 58 pages with 0 broken links, but nobody has looked at them), and a CI run on GitHub for chapters 21–36. Four wrong versions of exercises still pass the tests (`docs/exercises.md`).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
