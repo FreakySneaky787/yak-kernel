@@ -8,7 +8,7 @@
 #               a 64 MiB FAT32 test disk (build/disk.img, made by mkdisk.sh with mkfs.fat and mtools);
 #               KERNEL_CMDLINE=fault=page make run (or fault=stack, fault=overflow, fault=heap) crashes it on purpose
 #   make test   run the unit tests inside the kernel (`cargo test`) and check the disk they wrote with fsck.fat
-#               and mtools (check-disk.sh), then boot the normal kernel, type thirty-seven commands into its shell,
+#               and mtools (check-disk.sh), then boot the normal kernel, type thirty-nine commands into its shell,
 #               check their output and the disk again - and boot it twice more with a fault on purpose,
 #               which the handlers must report, once more with a real stack overflow into a guard page, and once
 #               more asking the heap for more than it may map
@@ -48,7 +48,8 @@ export LIMINE_DIR
 #   udp tftp hello.txt   a file from QEMU's TFTP server: a datagram out through the card, the answer back
 #   tcp              a server and a client in one program: 100000 bytes over 127.0.0.1 and back in capitals
 #   tcp echo         the client side of a real connection through the card: 20000 bytes to the host command `cat` behind QEMU, and back
-#   exit             ends the shell
+#   exit             ends the shell; then the kernel's shell: `sleep 1500` and `sockets` - with the thread of the network all connections of the
+#                    programs above (each waits a second in TIME-WAIT) are gone: 0 UDP, 0 TCP
 TYPED := e c h o spc shift-h i spc spc caps_lock y a k caps_lock shift-1 ret \
 	e c h o spc s h e l x backspace l ret \
 	n o p e ret \
@@ -83,7 +84,9 @@ TYPED := e c h o spc shift-h i spc spc caps_lock y a k caps_lock shift-1 ret \
 	u d p spc t f t p spc h e l l o dot t x t ret \
 	t c p ret \
 	t c p spc e c h o ret \
-	e x i t ret
+	e x i t ret \
+	s l e e p spc 1 5 0 0 ret \
+	s o c k e t s ret
 
 # The user programs (chapter 21): each programs/NAME.S becomes the ELF file build/programs/NAME. `as` assembles,
 # `ld` links with user.ld (code at 0x400000, data at 0x401000); max-page-size keeps the segments one page apart.

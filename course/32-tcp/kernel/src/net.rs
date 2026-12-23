@@ -756,6 +756,9 @@ pub fn init() -> Result<(), &'static str> {
         return Err("the network is set up already");
     }
     *net = Some(Stack::new(E1000::start()?, QEMU_USER));
+    drop(net);
+    // the thread of the network belongs to the stack: started here, it cannot be forgotten by one of the two boots (bug #37)
+    start_worker();
     Ok(())
 }
 
@@ -817,14 +820,12 @@ pub fn start_worker() {
     });
 }
 
-/// How many sockets exist - for the tests that look for leaks.
-#[cfg(test)]
+/// How many UDP sockets exist - for the shell command `sockets` and the tests that look for leaks.
 pub fn socket_count() -> usize {
     with_stack(|stack| stack.sockets.count()).unwrap_or(0)
 }
 
-/// How many TCP sockets exist - for the tests that look for leaks.
-#[cfg(test)]
+/// How many TCP sockets exist (those that are closed and wait out their `TIME-WAIT` too).
 pub fn tcp_count() -> usize {
     with_stack(|stack| stack.tcp.count()).unwrap_or(0)
 }

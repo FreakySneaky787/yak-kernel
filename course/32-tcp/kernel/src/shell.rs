@@ -116,6 +116,12 @@ static COMMANDS: &[Command] = &[
         run: netinfo,
     },
     Command {
+        name: "sockets",
+        usage: "sockets",
+        help: "how many UDP and TCP sockets exist (a closed connection waits a second in TIME-WAIT)",
+        run: sockets,
+    },
+    Command {
         name: "ping",
         usage: "ping <a.b.c.d>",
         help: "send four ICMP echo requests and say who answers",
@@ -280,6 +286,11 @@ fn netinfo(_: &[String], out: &mut dyn Write) -> Result<(), String> {
         "frames: {} sent, {} received, {} thrown away",
         info.sent, info.received, info.dropped
     );
+    Ok(())
+}
+
+fn sockets(_: &[String], out: &mut dyn Write) -> Result<(), String> {
+    let _ = writeln!(out, "sockets: {} UDP, {} TCP", net::socket_count(), net::tcp_count());
     Ok(())
 }
 
@@ -559,6 +570,19 @@ mod tests {
         assert_eq!(output("   "), "");
         assert_eq!(output("nope 1 2"), "unknown command: nope (try help)\n");
         assert_eq!(output("echo 'oops"), "the ' quote is never closed\n");
+    }
+
+    #[test_case]
+    fn sockets_counts_what_the_stack_has() {
+        assert_eq!(
+            output("sockets"),
+            alloc::format!("sockets: {} UDP, {} TCP\n", net::socket_count(), net::tcp_count())
+        );
+        let socket = crate::socket::UdpSocket::open().unwrap();
+        assert!(output("sockets").starts_with(&alloc::format!("sockets: {} UDP", net::socket_count())));
+        let with = net::socket_count();
+        drop(socket);
+        assert_eq!(net::socket_count(), with - 1);
     }
 
     #[test_case]

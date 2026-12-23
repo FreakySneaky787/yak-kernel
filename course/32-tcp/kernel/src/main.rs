@@ -596,7 +596,6 @@ extern "C" fn kmain() -> ! {
     ahci::init().expect("the AHCI controller and its disk");
     fs::mount().expect("a FAT32 volume on the disk");
     net::init().expect("the e1000 network card");
-    net::start_worker();
     test_main();
     halt() // not reached: the runner ends QEMU
 }

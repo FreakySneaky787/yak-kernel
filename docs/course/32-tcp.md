@@ -570,6 +570,8 @@ pub fn start_worker() {
 }
 ```
 
+`net::init` starts the thread (bug #37: the first version started it in the `kmain` of the *test* boot only, and the boot that runs the shell had none – see "What can go wrong").
+
 The thread brought one change to chapter 30's `ping`: it waited for its reply by calling `poll` itself and looking at what came back. If the thread of the network polls first, the reply is gone. The stack now keeps the last 16 echo replies, and `ping_step` looks there.
 
 ## Step 5: the system calls
@@ -718,7 +720,7 @@ fn echo(total: usize) -> u64 {
 ```
 
 ## The tests
-`make test` runs 352 tests in the kernel (chapter 31: 313). New: 24 in `tcp.rs`, 3 in `net.rs` and 12 in `stream.rs`; and two tests of earlier chapters changed because of this one: the test of `task.rs` that counts the threads now expects the thread of the network, and the test of chapter 31's `socket.rs` that tried `socket(1)` and got `-22` now tries kind 3 (kind 1 is a stream socket now).
+`make test` runs 353 tests in the kernel (chapter 31: 313). New: 24 in `tcp.rs`, 3 in `net.rs`, 12 in `stream.rs` and 1 in `shell.rs`; and two tests of earlier chapters changed because of this one: the test of `task.rs` that counts the threads now expects the thread of the network, and the test of chapter 31's `socket.rs` that tried `socket(1)` and got `-22` now tries kind 3 (kind 1 is a stream socket now).
 
 **On bytes, with byte strings made by a separate implementation** (Python, written for this chapter – not by the functions they test), `tcp.rs`:
 - a SYN with the maximum segment size option, a SYN+ACK, a plain ACK, 5 and 3 bytes of data (odd length: the last byte counts as a high byte), a FIN and a RST have **the bytes of RFC 9293** and a checksum that checks – and are read back as what they were made from;
@@ -763,7 +765,7 @@ fn echo(total: usize) -> u64 {
 
 All of them pass with `KERNEL_SMP=1`, `2` and `4`: eight runs with one CPU, two with two and one with four, in a row after the last change to the code (11 of 11 green).
 
-A real boot of the kernel, in its shell (the boot check of `make test` types `tcp` and `tcp echo`, and `expected.txt` has their lines):
+A real boot of the kernel, in its shell (the boot check of `make test` types `tcp` and `tcp echo`, and – after `exit`, in the kernel's shell – `sleep 1500` and `sockets`; `expected.txt` has their lines):
 
 ```text
 yak> run /bin/sh
@@ -814,6 +816,7 @@ Counter-checks, one run each; the failures are the real ones:
 | M | a RST resets whatever its number is (inside the window) | `a_rst_ends_a_connection_only_when_its_number_is_exactly_the_one_expected`: no challenge ACK is sent (`left: [], right: [('>', 16)]`) |
 | N | a segment to this machine goes out through the card | `a_connection_to_this_machine_itself_does_not_touch_the_card`: `Ok(false)` instead of `Ok(true)` – the stack waits for the MAC address of 127.0.0.1 |
 | O | Karn's rule removed (a retransmitted segment is measured) | `a_lost_segment_is_sent_again_after_a_second_and_the_wait_doubles`: "the doubled wait stays until a new measurement" – `left: 3375, right: 4000` |
+| Q | the thread of the network started in the test boot only (not in `net::init`) | all 353 unit tests pass; the **boot check** is red: the line `sockets: 0 UDP, 0 TCP` is missing (bug #37) |
 
 How to read the table: the test harness of the kernel **stops at the first red test**, and the tests run in the order of the names of their modules – `net`, `stream`, `tcp`. So for A to D and G to J the first red test is one of `net.rs` or `stream.rs`; it does not say that the tests of `tcp.rs` would not have found it too, and I did not run them alone
 (for E and F I did, by switching the other tests off for that run, which is why there are two lines for them). Every row but K went red the first time.
@@ -830,6 +833,10 @@ How to read the table: the test harness of the kernel **stops at the first red t
 - **A probe that is not the RFC's.** The window probe here is an old, empty segment, not one byte of data. It works with a peer that answers every unacceptable segment with an ACK – which RFC 9293 requires, so that the peers I can test with (the loopback and slirp) all do – but it is not what the RFC says, and I did not
   test it against a peer that does not.
 - **What QEMU decides.** `connect` to 10.0.2.2 port 1 is refused only because nothing on the host listens there; a host that does would answer with a handshake. The test says so in its name – and in `docs`, not as a fact about all hosts.
+- **Two boots, two `kmain`s (bug #37).** The first version of this chapter started the thread of the network in the test boot and nowhere else. All tests passed – they run in the test boot – and the programs worked in the shell, because
+  a program that is in a call looks at the card itself. What did not work: a connection that nobody waits for. In the shell boot such a connection would have stayed in the table. I found it by reading `main.rs`, not by a test. The thread is now
+  started by `net::init`, there is a kernel shell command `sockets`, and the boot check types `sleep 1500` and `sockets` after the programs and expects `sockets: 0 UDP, 0 TCP` – with the thread started in the test boot only, **all 353 unit tests pass and
+  the boot check is red** (counter-check Q).
 - **The tests take longer.** A suite with connections that must end (`TIME-WAIT`, a second each) takes about 50 seconds, so the test timeout of `run-qemu.sh` is 90 seconds from this chapter on (it was 30).
 
 ## The limits of this chapter

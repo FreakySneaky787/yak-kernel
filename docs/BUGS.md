@@ -453,6 +453,18 @@ Format: number · date · title, then symptom → cause → fix → test.
   frame in 90 programs). Counter-check: `prepare` switched off - the 100-programs test fails (`26950` against `26952` with 4 CPUs, `26993` against `26994` with 1). After the fix chapter 31 passed `KERNEL_SMP=1` 8 of 8, `=2` 2 of 2, `=4` 1 of 1.
 - **Remember:** "a frame count is the same before and after" is only true if nothing in between may *grow* a table that is never given back (page tables, the heap). The 100-programs test checks the heap too (`heap::mapped()`).
 
+### #37 · 2026-12-23 · Course chapter 32: the thread of the network was started only by the test boot, not by the one that runs the shell
+- **Symptom:** none that a test showed. All 352 tests of chapter 32 passed, and the programs `tcp` and `tcp echo` worked in the shell - because a program that is in a call looks at the card
+  and at the timers itself. Found by reading `main.rs` while building chapter 33: `net::start_worker()` was in the `kmain` of the test build only.
+- **Cause:** a *connection that nobody waits for* (a closed one, in its `TIME-WAIT` or waiting for the last ACK) is finished by the thread of the network and by nothing else. In the normal boot there was
+  no such thread, so such connections stayed in the table of 32 until a later program happened to be in a call - and a program that ends leaves its connection and nobody to finish it.
+  The test `a_connection_that_the_program_has_closed_is_finished_by_the_thread_of_the_network_alone` could not see it: it runs in the test boot, which had the thread.
+- **Fix:** `net::init()` starts the thread itself (`start_worker`), so no boot can forget it; the call in the test `kmain` is gone. New kernel shell command `sockets` (UDP and TCP sockets that exist).
+- **Test:** the boot check of `make test` now types, after the programs of the course and `exit`, `sleep 1500` and `sockets` in the kernel's shell, and `expected.txt` has the line `sockets: 0 UDP, 0 TCP`; and
+  `shell::tests::sockets_counts_what_the_stack_has`. Counter-check: the call in `net::init` removed and put into the test `kmain` instead - **all 353 unit tests pass, the boot check is red** (`sockets: 0 UDP, 0 TCP` is missing).
+- **Remember:** the test boot and the normal boot are two different `kmain`s. What a feature needs at start-up belongs into the function that *creates* the thing (`init`), not into the list of calls of one of the boots - and a
+  feature of the normal boot needs a check in `expected.txt`, because the unit tests do not run it.
+
 ## Known pitfalls (not bugs, but worth remembering)
 - **The Limine host utility (`limine bios-install`) needs a C compiler** (`gcc`). It is not required for booting the ISO
   in QEMU with `-cdrom`; it is only needed to make the ISO bootable as a hard disk / USB image.

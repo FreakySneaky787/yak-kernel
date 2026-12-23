@@ -55,7 +55,7 @@ The course continues after 1.1.0: so far it ends with chapter 32 (1.1.0 had chap
 - Chapter 32 – TCP: `tcp.rs` (RFC 9293 as a state machine on bytes: handshake, sequence numbers, window and zero-window probe, retransmission with the RTO of RFC 6298 and Karn's rule,
   `TIME-WAIT`, challenge ACKs of RFC 5961, simultaneous open and close, a listener with a backlog, a RST for nobody), `stream.rs` and the system calls `connect`, `listen`, `accept`, `shutdown` (29–32);
   `read`, `write`, `dup`, `close`, `bind`, `set_timeout` also work on a stream socket; a thread of the network (`net::start_worker`) that gives the card and the timers time when no program is in a call;
-  QEMU `guestfwd=tcp:10.0.2.100:7-cmd:cat` as a real TCP server; the program `tcp`; the test timeout of `run-qemu.sh` is 90 s. No congestion control, no out-of-order buffering (see the page).
+  QEMU `guestfwd=tcp:10.0.2.100:7-cmd:cat` as a real TCP server; the program `tcp`; the test timeout of `run-qemu.sh` is 90 s; the kernel shell command `sockets`. Bug #37 (the thread of the network was started by the test boot only): fixed in `net::init`. No congestion control, no out-of-order buffering (see the page).
 - Chapter 31 – UDP and sockets: `udp.rs` (UDP datagrams with the pseudo-header checksum of RFC 768, a table of sockets with ports and queues of 16),
   `socket.rs` and the system calls `socket`, `bind`, `sendto`, `recvfrom`, `set_timeout` (24–28) with a file descriptor as the handle (`dup` and the end of a program
   close it correctly), `Stack::udp_send_step` (waits for ARP without holding the lock), `ping` split into steps; QEMU's built-in TFTP server
