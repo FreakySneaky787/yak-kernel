@@ -37,6 +37,7 @@
   - [30 – The network: e1000, Ethernet, ARP, IPv4 and ping](course/30-network.md)
   - [31 – UDP and sockets](course/31-sockets.md)
   - [32 – TCP](course/32-tcp.md)
+  - [33 – DHCP, DNS and HTTP](course/33-dhcp-dns-http.md)
 
 # Understand the kernel
 

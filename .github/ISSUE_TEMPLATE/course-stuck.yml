@@ -45,6 +45,7 @@ body:
         - 30 – The network
         - 31 – UDP and sockets
         - 32 – TCP
+        - 33 – DHCP, DNS and HTTP
     validations:
       required: true
   - type: dropdown
