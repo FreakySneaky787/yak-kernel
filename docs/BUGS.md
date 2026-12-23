@@ -466,6 +466,27 @@ Format: number · date · title, then symptom → cause → fix → test.
 - **Remember:** the test boot and the normal boot are two different `kmain`s. What a feature needs at start-up belongs into the function that *creates* the thing (`init`), not into the list of calls of one of the boots - and a
   feature of the normal boot needs a check in `expected.txt`, because the unit tests do not run it.
 
+### #38 · 2026-12-23 · Course chapters 13–35: a program could panic the kernel by being unlucky with frames (`task::new_thread`)
+- **Symptom:** none in any test of chapters 13–35. Found by the first run of `chaos::a_program_that_asks_for_a_stack_and_a_thread_is_told_no_when_there_is_no_frame` (chapter 36), which starts `/bin/stackguard` with the *n*-th zeroed frame failing:
+  `Error: panicked at src/task.rs:347:43: frames for a thread stack: OutOfFrames`.
+- **Cause:** `task::new_thread` made the kernel stack of every thread with `stack::alloc(STACK_PAGES).expect("frames for a thread stack")` (there since chapter 13). That is right for a thread the kernel starts itself, and wrong for the two places where a *program* causes a thread: `user::spawn_with` (a program is started on a thread of the kernel) and `thread_create` (chapter 29): when the 8 frames of the stack are not there, the kernel panics.
+- **Fix (in chapter 36 only - chapters 13–35 stay as they were, as the earlier chapters are not changed for this):** `new_thread` returns `Result<Box<Thread>, MapError>`; new `task::try_spawn_in` returns the error; `spawn_in` (the kernel's own threads) keeps an `expect`; `user::spawn_with` answers `SpawnError::Memory`, `thread::create` answers `-ENOMEM`.
+- **Test:** `chaos::a_program_that_asks_for_a_stack_and_a_thread_is_told_no_when_there_is_no_frame` and the two tests of `hello`/`heap` under failure at every frame. Counter-check M10 (`mutations.json`): the `expect` put back - red with the panic above.
+- **Remember:** an `expect` on an allocation is a decision that the failure cannot happen. It is only true as long as nobody *outside* the kernel can make it happen; the day a program can ask for the thing, it becomes a hole. `inject.rs` fails the *n*-th zeroed frame - the heap is not covered (a failed `Box::new` is a panic by design).
+
+### #39 · 2026-12-23 · Course chapter 33: the HTTP client accepted a response with the status 000
+- **Symptom:** none in the tests of chapters 33–35. The fuzz test `no_damaged_http_head_makes_the_parser_panic_or_lie` (chapter 36) damages four response heads and failed in its first run: `Error: panicked at src/appproto.rs:790:17: status 0`.
+- **Cause:** `http::parse_head` (`user/src/http.rs`) read three digits and took them as the status. RFC 9110 section 15 (read): "All valid status codes are within the range of 100 to 599, inclusive"; "A client that receives a response with an invalid status code SHOULD process the response as if it had a 5xx (Server Error) status code."
+- **Fix (chapter 36 only):** a status outside 100..599 is refused with `HttpError::BadStatusLine` (not treated as a 5xx - my decision, noted on the page).
+- **Test:** `appproto::a_status_outside_100_to_599_is_refused` (000, 001, 099, 600, 999 refused; 100, 200, 404, 599 accepted). Counter-check M9: the check removed - red (`000`).
+
+### #40 · 2026-12-23 · Course chapter 35: a test demanded of the hardware what it does not promise
+- **Symptom:** `tlb::another_cpu_goes_on_using_a_translation_that_cpu_0_has_dropped_until_it_is_shot_down` failed in one of the first full runs of chapter 36 (`CPU 1 should still hold the old translation`, left 231, right 29: it read the new value). It had passed in the 11 runs of chapter 35's SMP series.
+- **Cause:** the test demanded that *every* other CPU still holds the stale translation in *every* try. A CPU may drop a translation by itself (another access pushes it out of the TLB, a switch of the tables flushes it): a stale translation is a danger, not a certainty.
+- **Fix:** the test tries up to 50 times and requires that some CPU was stale in at least one try (not with one CPU), and - the half the kernel depends on - that after `shootdown` no CPU ever is, in every try. Changed in chapter 35 (own commit) and chapter 36. I do not know how often the first version would have failed: one failure in the few runs that were made.
+- **Test:** the test itself; 11 runs of the SMP series of chapter 36 (8x 1 CPU, 2x 2, 1x 4) and `make test` pass.
+- **Remember:** a test that shows a *danger* must not demand that the danger happens every time; demand it in at least one of many tries, and demand the *protection* in every one.
+
 ## Known pitfalls (not bugs, but worth remembering)
 - **The Limine host utility (`limine bios-install`) needs a C compiler** (`gcc`). It is not required for booting the ISO
   in QEMU with `-cdrom`; it is only needed to make the ISO bootable as a hard disk / USB image.

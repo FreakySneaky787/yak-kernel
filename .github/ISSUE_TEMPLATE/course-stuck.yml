@@ -48,6 +48,7 @@ body:
         - 33 – DHCP, DNS and HTTP
         - 34 – SMEP, SMAP and XSAVE
         - 35 – Giving memory back
+        - 36 – Testing how a kernel fails
     validations:
       required: true
   - type: dropdown
