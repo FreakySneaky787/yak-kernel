@@ -93,7 +93,7 @@ until it is decided to continue.
 
 **Continued again (2026-12-22):** chapters 26 (the shell as a program, with the first programs in Rust), 27 (pipes) and 28
 (signals, without handlers), 29 (threads and futexes) and 30 (the network: e1000, ARP, IPv4, ping) and 31 (UDP and sockets) and 32 (TCP) and 33 (DHCP, DNS and HTTP) and 34 (SMEP, SMAP and XSAVE) and 35 (giving memory back) and 36 (testing how a kernel fails) were written. The course of the plan, chapters 1–36, is complete. **Phase E was started on 2026-12-23** with a first version of the three parts (`docs/exercises.md`: 37 exercises, one or two in every chapter, `docs/diagrams.md`: 5 diagrams, `docs/glossary.md`: 67 words, each
-with a script that checks what can be checked); what it does *not* have: exercises that ask for a design or a bug hunt, a reader who tried them. Released as YAK 2.0.0 on 2026-12-23 (prepared that day; the tag and the GitHub release are made by the owner).
+with a script that checks what can be checked); what it does *not* have: exercises that ask for a design or a bug hunt, a reader who tried them. Released as YAK 2.0.0 on 2026-12-24 (prepared on 2026-12-23; merged, tagged and released by the owner on 2026-12-24).
 
 **Release name (my decision, 2026-12-22):** the release that comes when the course is complete (chapters 1–36 and phase E) is **YAK 2.0** – not 1.2.0 and not "YAK FULL 1.0". The version number is **2.0.0** (Cargo wants three numbers); the name of the release is "YAK 2.0".
 

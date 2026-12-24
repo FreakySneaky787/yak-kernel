@@ -561,7 +561,7 @@ continue with chapter 5 meanwhile instead of waiting.
   M61, release 1.1.0: `make check`, `make stress` and `make release` green at the first run; `make course` found
   bug #31 (a test, not the kernel) – fixed in chapters 15–20, then 20/20.
 
-- **2026-12-23** – M62, release 2.0.0 (the course is complete: chapters 1–36 and phase E). The reference kernel is unchanged since 1.1.0
+- **2026-12-23/24** – M62, release 2.0.0 (prepared on 2026-12-23, merged and released on 2026-12-24; the course is complete: chapters 1–36 and phase E). The reference kernel is unchanged since 1.1.0
   (`git diff v1.1.0..HEAD -- kernel user` shows only the version number in four files); the new major version is for the course. `make check`,
   `make release`, `make book` (after installing mdBook), `make course` (36 of 36) and `make stress` were green at the first run on the release
   commit, except that the first CI run found bug #41 (a test of chapters 33–36 that depended on the host's network; fixed). Known limitations for 2.0 written (nobody has worked through chapters 21–36 or the exercises; four wrong exercise versions still pass; GitHub CI not run for these chapters).
