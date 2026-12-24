@@ -386,6 +386,114 @@ Format: number · date · title, then symptom → cause → fix → test.
 - **Remember:** a test that reads CPU state is as good as the history of that CPU. Which CPU, and what ran on it before,
   decide (see also #31).
 
+### #34 · 2026-12-22 · Course chapters 20–30: with one CPU the kernel can hang in `println!`
+- **Symptom:** `KERNEL_SMP=1 cargo test` in chapter 25 timed out after 30 s in 6 of 6 runs (and in 9 of 10 runs of the copy
+  that became chapter 26), always in or right after `four_parents_with_two_children_each_at_once` (twelve processes, one
+  of them stopped by a general protection fault); chapter 24 hung in 2 of 4 runs, chapters 20 to 23 in none of 4. A 90 s
+  limit did not help: the test is stuck, not slow. The default of 4 CPUs (`make test`, CI) never showed it, which is why
+  it went unnoticed; an earlier single run of chapter 25 with one CPU had passed.
+- **Diagnosis:** QEMU with `-s`, gdb attached after the hang: the only CPU spins in `spin::Mutex<Option<Console>>::lock`
+  (called from the printing code); `addr2line` resolves the return addresses to the console lock. The holder was not
+  identified directly - the cause below is the one that fits and that the fix removes.
+- **Cause:** `console::_print` locked the console with interrupts *on*. A thread that prints from a system call
+  (`write`, `console_write`) can be taken off the CPU by the timer while it holds the lock; then a thread that prints from a
+  *handler* - the message "Ring 3: general protection fault ... the program is ended" comes from the exception handler,
+  which runs with interrupts off - spins on the lock, and nobody can run the holder again: with one CPU there is no other
+  CPU to do it, and the spinning handler never lets the timer in. With 4 CPUs the holder is on another CPU and releases the
+  lock. The reference kernel disables interrupts around its console output (`kernel/src/console.rs`), the course chapters
+  did not.
+- **Fix:** `_print` runs the serial write and the console write inside `interrupts::without_interrupts`. **Done in chapters 21 to
+  30** (21–30 were not released; 1.1.0 has chapters 1–20) **and, on the owner's decision of 2026-12-22, in chapter 20** (released in
+  1.1.0: the same code and the same hang possible in principle; the tests of chapters 20–23 did not show it in 4 runs each;
+  after the fix chapter 20 passed 6 of 6 further runs with `KERNEL_SMP=1` – there is no "before" series to compare). **Chapters 3–19 are not
+  affected:** their handlers print with `serial_println!` only, which takes no lock; chapter 20 is the first with a `println!` in a handler.
+- **Test:** `printing_happens_with_interrupts_off` (chapters 20 to 30, in `console.rs`): the text is formatted while the
+  console is locked; the test makes `Display` record whether interrupts are on at that moment (they must be off), and checks
+  that they are on again afterwards. Counter-check: without `without_interrupts` the test fails
+  (`left: Some(true)`). The hang itself: after the fix chapter 25 passed 6 of 6 runs with `KERNEL_SMP=1` (before: 0 of 6) and
+  chapter 24 4 of 4 (before: 2 of 4).
+- **Remember:** a lock that an interrupt handler may take must never be held with interrupts on - and "works with 4 CPUs"
+  says nothing about it. Run the unit tests with `KERNEL_SMP=1` more than once.
+
+### #35 · 2026-12-22 · Course chapters 23–25: with one CPU the page fault handler can wait for ever for a lock
+- **Symptom:** after #34 was fixed, `KERNEL_SMP=1 cargo test` of the chapter 26 copy still timed out in 2 of 6 runs (and once in a later manual loop of 11), right after a test of `demand.rs` (`pages_given_back_are_gone_for_good`, a program that touches its heap while others run). 4 CPUs
+  (`make test`, CI): never.
+- **Diagnosis:** QEMU with `-s` and gdb attached after the hang, with the symbols of the test binary: the only CPU is in
+  `spin::Mutex::lock` on `kernel::paging::LOCK`, called from `paging::map_in` ← `demand::map_fresh` ←
+  `demand::handle_page_fault` ← `interrupts::page_fault`. The holder was not identified directly.
+- **Cause:** chapter 23 made the page fault handler map a heap page on its first touch. The handler runs with interrupts
+  off, and it takes `paging::LOCK` and, for the frame, the lock of the frame allocator (`pmm::PMM`). Threads took both locks
+  with interrupts *on* - `paging.rs` even said "No interrupt handler maps pages, so interrupts may stay on", which stopped
+  being true in chapter 23. A thread that held one when the timer took the CPU from it left the handler waiting for ever (one
+  CPU: nobody else can run the holder). The reference kernel takes both locks with interrupts off.
+- **Fix:** `map_in` and `unmap` run their locked part inside `interrupts::without_interrupts`; the frame allocator's
+  functions go through `with_frames`, which does the same. The comments that said the opposite are corrected. **Done in
+  chapters 23 to 26** (the bug cannot occur earlier: no handler maps pages there).
+- **Test:** `paging::tests::the_tables_are_changed_with_interrupts_off` and `pmm::tests::the_allocator_is_locked_with_interrupts_off`: a
+  flag set inside the locked section records whether interrupts were on; it must stay false. Counter-check (each on its own):
+  without the wrapper the test fails with "interrupts were on while the lock was held". After the fix chapter 26 ran 25 of 25
+  times with one CPU, chapters 23, 24 and 25 8 of 8 each.
+- **Remember:** the same rule as #34 - *a lock that a handler may take must never be held with interrupts on* - and it
+  must be checked again whenever a handler learns to do more (chapter 23: the page fault handler maps).
+
+### #36 · 2026-12-22 · Course chapters 9–30: the page tables of the kernel stack area are made when needed, so tests that count free frames depend on where the next stack lies
+- **Symptom:** in chapter 31, `KERNEL_SMP=1 cargo test` failed in 8 of 8 runs in `user::tests::...` (the test that starts `/bin/sh` and stops `count | wc` with Ctrl+C):
+  `everything was given back`, one frame short (`left: 26986, right: 26987`). With 2 and 4 CPUs the same tests passed; chapter 30, without the new socket tests, passed with 1 CPU 8 of 8.
+- **Diagnosis:** a test that starts `/bin/udp` 200 times and prints the free frames showed the count falling by one frame every 40–50 programs, even for `/bin/hello`
+  and with no growth of the kernel heap (`heap::mapped()` constant). `stack.rs` says "virtual addresses are plentiful: they are never reused": every stack gets new addresses, and every 512 pages (2 MiB) of
+  them need a new page table, which `paging::unmap` does not give back. A stack of a thread is 8 pages + a guard page: one page table per ~57 stacks. A test that counts frames across a few programs
+  fails whenever such a 2 MiB border lies inside it - which depends on how many stacks all the tests before it used.
+- **Cause:** the frame count of the kernel is not constant while programs run, though nothing is leaked: page tables of the stack area are taken at the moment a stack first lies in a new 2 MiB.
+  I first tried to use the addresses again (a list of stacks given back): with 4 CPUs the kernel then crashed in `demand::tests::programs_give_their_heap_back` (a fetch at address 0 in kernel mode) - another CPU still had the
+  old translation in its TLB, and the chapters have no TLB shootdown. That is why the addresses were never reused.
+- **Fix:** **chapter 31 on:** `stack::prepare()` (after `paging::init`, in the normal and the test boot) makes the page tables of the first 64 MiB of stack addresses: it maps a page at the start of every 2 MiB and
+  unmaps it again - the tables stay. 32 frames at boot; after about 1800 threads the drift starts again. **Chapters 9–30 are not changed** (their tests pass; the fragility is in them as well). Reusing the addresses with a
+  TLB shootdown is planned for chapter 35 (memory reclaim).
+- **Resolved in chapter 35 (2026-12-23):** `tlb::shootdown` and `stack::settle` make the addresses reusable; `stack::tests::threads_made_and_ended_over_and_over_cost_no_frames_and_the_addresses_stay_few` runs 3000 threads (more than the ~1800 that `prepare` covers) without a frame lost. Counter-check: the shootdown removed - the crash of this entry (a fetch at address 0 in kernel mode) returns in `demand::tests::the_first_touch_of_a_page_maps_it_zeroed`. Chapters 9–34 are not changed.
+- **Test:** `stack::tests::stacks_made_and_given_back_over_and_over_cost_no_frames_and_no_page_tables` (800 stacks of 9 pages in a loop: not one frame) and the 100-programs test in `socket.rs` (`a_hundred_datagrams_through_the_card_and_back`: not one
+  frame in 90 programs). Counter-check: `prepare` switched off - the 100-programs test fails (`26950` against `26952` with 4 CPUs, `26993` against `26994` with 1). After the fix chapter 31 passed `KERNEL_SMP=1` 8 of 8, `=2` 2 of 2, `=4` 1 of 1.
+- **Remember:** "a frame count is the same before and after" is only true if nothing in between may *grow* a table that is never given back (page tables, the heap). The 100-programs test checks the heap too (`heap::mapped()`).
+
+### #37 · 2026-12-23 · Course chapter 32: the thread of the network was started only by the test boot, not by the one that runs the shell
+- **Symptom:** none that a test showed. All 352 tests of chapter 32 passed, and the programs `tcp` and `tcp echo` worked in the shell - because a program that is in a call looks at the card
+  and at the timers itself. Found by reading `main.rs` while building chapter 33: `net::start_worker()` was in the `kmain` of the test build only.
+- **Cause:** a *connection that nobody waits for* (a closed one, in its `TIME-WAIT` or waiting for the last ACK) is finished by the thread of the network and by nothing else. In the normal boot there was
+  no such thread, so such connections stayed in the table of 32 until a later program happened to be in a call - and a program that ends leaves its connection and nobody to finish it.
+  The test `a_connection_that_the_program_has_closed_is_finished_by_the_thread_of_the_network_alone` could not see it: it runs in the test boot, which had the thread.
+- **Fix:** `net::init()` starts the thread itself (`start_worker`), so no boot can forget it; the call in the test `kmain` is gone. New kernel shell command `sockets` (UDP and TCP sockets that exist).
+- **Test:** the boot check of `make test` now types, after the programs of the course and `exit`, `sleep 1500` and `sockets` in the kernel's shell, and `expected.txt` has the line `sockets: 0 UDP, 0 TCP`; and
+  `shell::tests::sockets_counts_what_the_stack_has`. Counter-check: the call in `net::init` removed and put into the test `kmain` instead - **all 353 unit tests pass, the boot check is red** (`sockets: 0 UDP, 0 TCP` is missing).
+- **Remember:** the test boot and the normal boot are two different `kmain`s. What a feature needs at start-up belongs into the function that *creates* the thing (`init`), not into the list of calls of one of the boots - and a
+  feature of the normal boot needs a check in `expected.txt`, because the unit tests do not run it.
+
+### #38 · 2026-12-23 · Course chapters 13–35: a program could panic the kernel by being unlucky with frames (`task::new_thread`)
+- **Symptom:** none in any test of chapters 13–35. Found by the first run of `chaos::a_program_that_asks_for_a_stack_and_a_thread_is_told_no_when_there_is_no_frame` (chapter 36), which starts `/bin/stackguard` with the *n*-th zeroed frame failing:
+  `Error: panicked at src/task.rs:347:43: frames for a thread stack: OutOfFrames`.
+- **Cause:** `task::new_thread` made the kernel stack of every thread with `stack::alloc(STACK_PAGES).expect("frames for a thread stack")` (there since chapter 13). That is right for a thread the kernel starts itself, and wrong for the two places where a *program* causes a thread: `user::spawn_with` (a program is started on a thread of the kernel) and `thread_create` (chapter 29): when the 8 frames of the stack are not there, the kernel panics.
+- **Fix (in chapter 36 only - chapters 13–35 stay as they were, as the earlier chapters are not changed for this):** `new_thread` returns `Result<Box<Thread>, MapError>`; new `task::try_spawn_in` returns the error; `spawn_in` (the kernel's own threads) keeps an `expect`; `user::spawn_with` answers `SpawnError::Memory`, `thread::create` answers `-ENOMEM`.
+- **Test:** `chaos::a_program_that_asks_for_a_stack_and_a_thread_is_told_no_when_there_is_no_frame` and the two tests of `hello`/`heap` under failure at every frame. Counter-check M10 (`mutations.json`): the `expect` put back - red with the panic above.
+- **Remember:** an `expect` on an allocation is a decision that the failure cannot happen. It is only true as long as nobody *outside* the kernel can make it happen; the day a program can ask for the thing, it becomes a hole. `inject.rs` fails the *n*-th zeroed frame - the heap is not covered (a failed `Box::new` is a panic by design).
+
+### #39 · 2026-12-23 · Course chapter 33: the HTTP client accepted a response with the status 000
+- **Symptom:** none in the tests of chapters 33–35. The fuzz test `no_damaged_http_head_makes_the_parser_panic_or_lie` (chapter 36) damages four response heads and failed in its first run: `Error: panicked at src/appproto.rs:790:17: status 0`.
+- **Cause:** `http::parse_head` (`user/src/http.rs`) read three digits and took them as the status. RFC 9110 section 15 (read): "All valid status codes are within the range of 100 to 599, inclusive"; "A client that receives a response with an invalid status code SHOULD process the response as if it had a 5xx (Server Error) status code."
+- **Fix (chapter 36 only):** a status outside 100..599 is refused with `HttpError::BadStatusLine` (not treated as a 5xx - my decision, noted on the page).
+- **Test:** `appproto::a_status_outside_100_to_599_is_refused` (000, 001, 099, 600, 999 refused; 100, 200, 404, 599 accepted). Counter-check M9: the check removed - red (`000`).
+
+### #40 · 2026-12-23 · Course chapter 35: a test demanded of the hardware what it does not promise
+- **Symptom:** `tlb::another_cpu_goes_on_using_a_translation_that_cpu_0_has_dropped_until_it_is_shot_down` failed in one of the first full runs of chapter 36 (`CPU 1 should still hold the old translation`, left 231, right 29: it read the new value). It had passed in the 11 runs of chapter 35's SMP series.
+- **Cause:** the test demanded that *every* other CPU still holds the stale translation in *every* try. A CPU may drop a translation by itself (another access pushes it out of the TLB, a switch of the tables flushes it): a stale translation is a danger, not a certainty.
+- **Fix:** the test tries up to 50 times and requires that some CPU was stale in at least one try (not with one CPU), and - the half the kernel depends on - that after `shootdown` no CPU ever is, in every try. Changed in chapter 35 (own commit) and chapter 36. I do not know how often the first version would have failed: one failure in the few runs that were made.
+- **Test:** the test itself; 11 runs of the SMP series of chapter 36 (8x 1 CPU, 2x 2, 1x 4) and `make test` pass.
+- **Remember:** a test that shows a *danger* must not demand that the danger happens every time; demand it in at least one of many tries, and demand the *protection* in every one.
+
+### #41 · 2026-12-24 · Course chapters 33–36: a test demanded of the host's network what it does not promise
+- **Symptom:** the first CI run of pull request #27 (release 2.0.0): `make course` failed in chapters 33, 34, 35 and 36 – `kernel::appproto::a_name_is_found_by_dns_and_the_host_header_says_it` expected `http: connect to 10.0.2.101 port 81: -111` and got `-110`. The same tests had passed in the sandbox where the chapters were written (`make course` 36 of 36, three times).
+- **Cause:** `10.0.2.101` is the address that `guestfwd` gives to the web server; only port 80 is forwarded. QEMU's user network tries a connection to any other port of that address on the *host's* network. In the sandbox the host answered with a reset (`-111`), on the GitHub runner the packets were dropped (`-110` after the 3 s of the connect timeout). The test checked the environment, not the kernel.
+- **Fix:** the test asks `10.0.2.2` port 81 (QEMU turns it into the host's loopback, where a port without a listener is refused everywhere); the page of chapter 33 shows that call. Changed in chapters 33–36 (`appproto.rs`).
+- **Test:** the test itself; `make test` of chapters 33–36 passes here, and the CI run after the fix (see `docs/PROGRESS.md`, M62). Chapter 32's test of a closed port at `10.0.2.2` had passed on the runner before.
+- **Remember:** `make course` green in one environment is not proof for another. A test that goes through QEMU's user network may only demand what QEMU itself decides (the `guestfwd` services, the gateway, ARP), never what the host's network decides.
+
 ## Known pitfalls (not bugs, but worth remembering)
 - **The Limine host utility (`limine bios-install`) needs a C compiler** (`gcc`). It is not required for booting the ISO
   in QEMU with `-cdrom`; it is only needed to make the ISO bootable as a hard disk / USB image.

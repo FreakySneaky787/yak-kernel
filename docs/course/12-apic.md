@@ -132,7 +132,7 @@ overrides' polarity and trigger mode; it uses the local APIC to start and wake t
 interrupts); and it routes more devices – the serial port, the disk, the network card.
 
 ## The tests
-`make test` now runs 82 tests in the kernel. Twelve are new; two PIC tests of chapter 6 became one
+`make test` now runs 84 tests in the kernel. Twelve are new, and two more (`a_cpu_that_can_be_enabled_later_counts_and_the_first_io_apic_wins`, `a_broken_record_ends_the_walk_without_a_panic`) were added after the exercises showed a gap in the tests, see `docs/exercises.md`; two PIC tests of chapter 6 became one
 (`every_line_is_masked`):
 - `the_checksum_adds_up_to_zero`, `a_handmade_madt_is_parsed` (two CPUs of which one is enabled, an I/O APIC, an
   override, an unknown type), `a_madt_without_io_apic_is_refused`;

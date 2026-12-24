@@ -397,7 +397,7 @@ fn run_program(args: &[String], out: &mut dyn Write) -> Result<(), String> {
 ```
 
 ## The tests
-`make test` runs 166 tests in the kernel (chapter 20: 145); the new ones:
+`make test` runs 167 tests in the kernel (chapter 20: 148); the new ones – and one added later, see "A bug found later" below:
 - `address_space.rs`: a new space has the kernel and nothing else (the kernel's code is at the same frame as in the
   kernel's own tables); the same address leads to different frames in two spaces – and the kernel's own tables never saw
   it; what the kernel maps *later* shows up in a space that already exists; writing crosses page boundaries and stops
@@ -431,6 +431,21 @@ CPUs (`KERNEL_SMP=1 cargo test` …). Six counter-checks, one run each:
   there;
 - `init` leaves the USER bit alone: "entry 256 has the USER bit";
 - `user_bytes` without the early return for length 0: the kernel panics (see below).
+
+## A bug found later (bug #34)
+Chapter 26 ran the unit tests with one CPU again (`KERNEL_SMP=1 cargo test`, several times), and chapter 25's test
+`four_parents_with_two_children_each_at_once` hung in six of six runs; chapter 24's hung in two of four, chapters 20 to 23's in none
+of four. A debugger attached to QEMU showed the only CPU spinning in the lock of the console. `println!` took that lock with
+interrupts *on*: the timer could take the CPU away from a thread that held it, and the exception handler of a program that
+the CPU had stopped – it prints "Ring 3: general protection fault … the program is ended" with interrupts off – then waited
+for a lock that nobody could release any more. With four CPUs the holder runs on another one and lets go, which is why
+`make test` and the CI never showed it.
+
+`console::_print` now formats and writes with interrupts off (`interrupts::without_interrupts`), as the reference kernel's
+does. The test `printing_happens_with_interrupts_off` (in `console.rs`) lets a `Display` record whether interrupts are on
+while the text is formatted; without the fix it records `true` and the test fails (`left: Some(true)`). After the fix,
+chapter 25 passed six of six runs with one CPU. Chapter 20 (released in 1.1.0) had the same code and got the same fix and test afterwards
+(147 tests there) – see `docs/BUGS.md`, #34. Chapters 22 to 30 carry the fix too; this chapter's count above includes its test.
 
 ## Run it
 ```sh

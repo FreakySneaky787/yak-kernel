@@ -1,7 +1,7 @@
 # Changelog
 
-## Unreleased
-The course continues after 1.1.0: so far it ends with chapter 25 (1.1.0 had chapters 1–20).
+## 2.0.0 (2026-12-23)
+The release of the complete course: chapters 1–36 (1.1.0 had chapters 1–20) and the first version of phase E (exercises, diagrams, glossary). **The reference kernel (`kernel/`, `user/`) is the one of 1.1.0** – `git diff v1.1.0..HEAD -- kernel user` shows only the version number; the new major version is for the course, which now goes from the first boot to TCP, DNS, SMEP/SMAP and a test of how the kernel fails. What the course does not have (see `docs/PROGRESS.md`, "Known limitations"): a reader who has worked through it, exercises that ask for a design or a bug hunt, a look at the rendered pages by a person (mdBook builds all 58 pages with 0 broken links, but nobody has looked at them). The first CI run on GitHub for chapters 21–36 found one test that depended on the host's network (bug #41, fixed). Four wrong versions of exercises still pass the tests (`docs/exercises.md`).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -27,6 +27,52 @@ The course continues after 1.1.0: so far it ends with chapter 25 (1.1.0 had chap
   `getpid`; a table of children that only the parent may wait on, orphans that the kernel gives back the memory of, an exit
   status that tells `exit` (0-255) from a CPU fault (0x100 + exception); the programs `echo`, `pid` and `parent`; `run
   <program> [words]` in the shell.
+- Chapter 26 – The shell as a program: `read(0, …)` returns one line the user typed (echo and Backspace in the kernel, a line
+  at most; no Ctrl+D yet), the first programs in Rust (a `user/` crate with a target of its own, the system calls, `print!`
+  and `entry!`), and `/bin/sh`: prompt, words with quotes, `spawn` + `wait`, `[exit N]` or the CPU exception that ended
+  a program, builtins `exit` and `help`.
+- Chapter 27 – Pipes: `pipe.rs` (a ring of 4 KiB and two counted ends: a read waits for data or for the last writer to go, a
+  write waits for room or fails with `EPIPE`), the calls `pipe`, `dup` and `dup2`, a descriptor table whose slots hold the
+  console, a file or the end of a pipe (11 slots), descriptors 0–2 that a child inherits at `spawn` and that a program gives
+  up at the moment it ends, a shell with `|`, `<`, `>` and `>>`, and the Rust programs `upper`, `wc` and `count`.
+- Chapter 28 – Signals: `signal.rs` (pending and ignored signals as bits per process, `kill`, `ignore`, `sleep` and `foreground`
+  as system calls 14–17), a program that a signal ended has the status `0x200 + signal`, delivery at the end of every system call
+  and at every timer tick in ring 3, blocking reads of the keyboard and of pipes, writes to a full pipe and `sleep` that give up
+  at once, Ctrl+C in the keyboard handler (`SIGINT` for the children of the foreground process), a shell that reports it, and the
+  Rust programs `spin`, `stubborn` and `killer`. No handlers and no `sigreturn`. A child that its parent waits for stays in the
+  table of children while it is waited for.
+- Chapter 29 – Threads and futexes: `thread.rs` (a program is a table of threads on one set of page tables; `pid()` maps a thread to
+  its program; `thread_create`, `thread_exit`, `thread_join`, `gettid` as system calls 18–19, 20 and 23; the program ends as a whole when
+  any thread ends it, and its main thread waits for all the others before the address space goes), `futex.rs` (`futex_wait` and
+  `futex_wake`, system calls 21 and 22, queues by program and address), and in the program library `thread::spawn` with a stack the
+  program gives and a `Mutex` on the futex; the program `threads` (four threads count to 400 000 under the mutex). No kernel-made stacks,
+  no thread-local storage, no futex timeouts.
+- Chapter 30 – The network: `e1000.rs` (a polling driver for the Intel 82540EM that QEMU emulates: registers mapped from the PCI BAR, a receive
+  ring of 32 and a transmit ring of 8 descriptors with DMA buffers), `net.rs` (Ethernet, ARP, IPv4 and ICMP echo as functions on bytes, the
+  Internet checksum of RFC 1071, a `Stack` with a table of eight MAC addresses that answers ARP requests and echo requests and pings with a
+  timeout), the shell commands `netinfo` and `ping a.b.c.d`; QEMU runs with `-netdev user -device e1000`, the address is fixed (10.0.2.15,
+  gateway 10.0.2.2). No interrupts, no UDP/TCP/DHCP, and no system call: a program in ring 3 cannot reach the network yet.
+- Chapter 34 – SMEP, SMAP and XSAVE: `uaccess.rs` (SMEP and SMAP switched on in the CR4 of every CPU if CPUID offers them; `copy_from_user`, `copy_to_user` and `load_user_u32` are the only places where the kernel touches a program's memory, with `stac`/`clac` and interrupts off around the copy; `user_bytes` is gone and all system calls that move bytes use the copies), two crash boots `fault=smap` and `fault=smep`, `fpu.rs` saves x87, SSE and AVX with `xsave64`/`xrstor64` (CR4.OSXSAVE, XCR0 = 7, area 832 bytes from CPUID) and falls back to `fxsave64` on a CPU without XSAVE, programs `ymmtest` and `ymmpeek` (the upper halves of the ymm registers), `run-qemu.sh` asks QEMU for `-cpu qemu64,+smep,+smap,+xsave,+xsaveopt,+avx` (`KERNEL_CPU` overrides). Not done: pinning of CR4, a fix-up for a fault inside a copy (a `brk` of a sibling thread can still crash the kernel), AVX-512 and the other XSAVE components (see the page).
+- Chapter 35 – Giving memory back: `tlb.rs` (`shootdown`: an inter-processor interrupt makes every CPU drop given translations; more than 32 pages are flushed by reloading CR3), kernel stacks are used again after a shootdown (`stack::free` takes the pages out of the tables, `stack::settle` – called by `task::reap` – shoots down, gives the frames back and releases the addresses; the drift of bug #36 after ~1800 threads is gone), `paging::release` gives back a range of a program's pages **and the page tables they leave empty** (used by `brk`, which now lowers the break first), system calls 34 and 35 (`stack_alloc`, `stack_free`: a thread stack with an unmapped guard page below it), programs `stackcycle`, `stackguard`, `brkrace`. Not done: shootdowns only to the CPUs that ran the address space, batching, a fix-up for a fault inside a copy (the `brk` race of chapter 34 is still there), PCID (see the page).
+- Chapter 36 – Testing how a kernel fails: `inject.rs` (`pmm::alloc_frame_zeroed` fails once at the n-th call; `for_each_failure_point` runs an operation with every failure point and checks that no frame is lost), `chaos.rs` (every message of the course damaged at every position: cut, bit flipped, byte set to 0/255; one flipped bit is never accepted where there is a checksum), a TCP session through a wire that loses or damages each segment in turn (`tcp.rs` tests: 16 segments, 1120 sessions, 762 with a flipped byte), `mutate.py` + `mutations.json` (`make mutate`: 18 mutations, 17 killed, 1 survives on purpose) and `scripts/counterchecks.py` (counts the counter-checks of the pages). Found and fixed in the chapter-36 copy only: `task::new_thread` panicked when a program's thread had no frame for its stack (bug #38), `http::parse_head` accepted the status 000 (bug #39); a test of chapter 35 that demanded a stale TLB entry on every CPU was made robust (bug #40, also in chapter 35). `run-qemu.sh` test timeout 180 s (the suite takes 82–95 s). Not done: no injection into the heap, disks or timers, only single damage, no fuzzer that follows coverage, mutations chosen by hand.
+- Course extras (phase E, first version): `docs/exercises.md` and `scripts/exercise.py` (37 exercises, at least one in every chapter: a function of the chapter becomes `todo!()`, the chapter's own tests are the check; `exercise.py check` proves for each that the stub is red and the original green); `exercise.py wrong` tries 82 wrong versions of 35 of them: 53 red, 29 green at the first run; 17 gaps in the tests of chapters 1, 2, 3, 5, 12, 14, 18, 19, 20, 26, 30, 33 and 35 were closed with 12 new tests and two checks in `run-qemu.sh` (second run: 70 red, 12 green, of which 4 are real gaps that stay open), `docs/diagrams.md` (five text diagrams, the numbers in them checked against the source by `scripts/check-diagrams.py`), `docs/glossary.md` (67 words with the chapter that introduces them, `scripts/check-glossary.py`); all three in `make docs-check`. Not done: design or bug-hunt exercises, any test with a real learner.
+- Chapter 33 – DHCP, DNS and HTTP: `dhcp.rs` (RFC 2131/2132: DISCOVER – OFFER – REQUEST – ACK over UDP to 255.255.255.255 from 0.0.0.0, retransmission after 0.5/1/2 s, replies of other exchanges thrown away), `net::init` asks for the address at boot (fallback: QEMU's user network), the stack takes UDP – and only UDP – to the limited broadcast address;
+  the system call `netconfig` (33); the user libraries `dns.rs` (RFC 1035: compression pointers followed only backwards, CNAME chains, a response must be the answer to our id and question) and `http.rs` (HTTP/1.0 request, head parser, where a body ends: RFC 9112 6.3); the programs `dns` and `http`;
+  two real servers behind QEMU's `guestfwd`, `servers/httpd.sh` (10.0.2.101:80) and `servers/dnsd.py` (10.0.2.102:53, DNS over TCP, written independently). Not done: DHCP renewal, DNS over UDP against a name that exists (not verifiable in the sandbox), chunked decoding, redirects, TLS (see the page).
+- Chapter 32 – TCP: `tcp.rs` (RFC 9293 as a state machine on bytes: handshake, sequence numbers, window and zero-window probe, retransmission with the RTO of RFC 6298 and Karn's rule,
+  `TIME-WAIT`, challenge ACKs of RFC 5961, simultaneous open and close, a listener with a backlog, a RST for nobody), `stream.rs` and the system calls `connect`, `listen`, `accept`, `shutdown` (29–32);
+  `read`, `write`, `dup`, `close`, `bind`, `set_timeout` also work on a stream socket; a thread of the network (`net::start_worker`) that gives the card and the timers time when no program is in a call;
+  QEMU `guestfwd=tcp:10.0.2.100:7-cmd:cat` as a real TCP server; the program `tcp`; the test timeout of `run-qemu.sh` is 90 s; the kernel shell command `sockets`. Bug #37 (the thread of the network was started by the test boot only): fixed in `net::init`. No congestion control, no out-of-order buffering (see the page).
+- Chapter 31 – UDP and sockets: `udp.rs` (UDP datagrams with the pseudo-header checksum of RFC 768, a table of sockets with ports and queues of 16),
+  `socket.rs` and the system calls `socket`, `bind`, `sendto`, `recvfrom`, `set_timeout` (24–28) with a file descriptor as the handle (`dup` and the end of a program
+  close it correctly), `Stack::udp_send_step` (waits for ARP without holding the lock), `ping` split into steps; QEMU's built-in TFTP server
+  as a real server (`run-qemu.sh` makes `hello.txt` and `numbers.txt`); the program `udp`. Bug #36 (the page tables of the kernel stack area, found by a test that
+  counts free frames): fixed in chapter 31 on by `stack::prepare`.
+- Bug #41 (found by the first CI run of the 2.0.0 pull request): a test of chapters 33–36 expected a refusal from the host's network (`-111` from `10.0.2.101:81`), which a GitHub runner answers with silence (`-110`); it asks `10.0.2.2` now.
+- Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
+  bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
+  chapters 20–30 (#34) and 23–30 (#35), with a test each. Chapter 20 (released in 1.1.0) got the #34 fix after the release, by the
+  owner's decision – see `docs/BUGS.md`.
 - Bug #32: in chapters 20 and 21 a ring 3 program could panic the kernel with `write(0, 0)` (an empty slice from a null
   pointer). Fixed in chapter 20 (a test and the fix, after the release) and in chapter 21 on – see `docs/BUGS.md`.
 

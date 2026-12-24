@@ -224,4 +224,33 @@ mod tests {
         // like on most PCs, the timer's ISA IRQ 0 arrives at I/O APIC input 2; the keyboard's IRQ 1 at input 1
         assert_eq!((madt.gsi(0), madt.gsi(1)), (2, 1));
     }
+
+    #[test_case]
+    fn a_cpu_that_can_be_enabled_later_counts_and_the_first_io_apic_wins() {
+        let mut table = [0u8; 44].to_vec();
+        table.extend_from_slice(&[0, 8, 0, 0, 2, 0, 0, 0]); // flags bit 1 only: "online capable"
+        table.extend_from_slice(&[0, 8, 1, 1, 0, 0, 0, 0]); // flags 0: neither
+        table.extend_from_slice(&[1, 12, 0, 0, 0x00, 0x00, 0xC0, 0xFE, 0, 0, 0, 0]); // the first I/O APIC
+        table.extend_from_slice(&[1, 12, 1, 0, 0x00, 0x10, 0xC0, 0xFE, 24, 0, 0, 0]); // a second one: not used
+        let madt = parse_madt(&table).unwrap();
+        assert_eq!(madt.cpus, 1);
+        assert_eq!((madt.io_apic, madt.io_apic_gsi_base), (PhysAddr(0xFEC0_0000), 0));
+    }
+
+    #[test_case]
+    fn a_broken_record_ends_the_walk_without_a_panic() {
+        let io_apic = [1, 12, 0, 0, 0x00, 0x00, 0xC0, 0xFE, 0, 0, 0, 0];
+        // a record that says it is longer than what is left of the table: everything before it counts, nothing after it
+        let mut table = [0u8; 44].to_vec();
+        table.extend_from_slice(&[0, 8, 0, 0, 1, 0, 0, 0]);
+        table.extend_from_slice(&io_apic);
+        table.extend_from_slice(&[0, 200, 1, 1, 1, 0, 0, 0]);
+        assert_eq!(parse_madt(&table).unwrap().cpus, 1);
+        // a record of length 0 would never move on: the walk stops there, the CPU behind it is not counted
+        let mut table = [0u8; 44].to_vec();
+        table.extend_from_slice(&io_apic);
+        table.extend_from_slice(&[0, 0, 0, 0, 0, 0, 0, 0]);
+        table.extend_from_slice(&[0, 8, 5, 5, 1, 0, 0, 0]);
+        assert_eq!(parse_madt(&table).unwrap().cpus, 0);
+    }
 }

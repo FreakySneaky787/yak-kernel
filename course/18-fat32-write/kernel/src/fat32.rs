@@ -1011,4 +1011,13 @@ mod tests {
         fs.create_dir("/keptdir").unwrap();
         fs.write_file("/keptdir/big.bin", &pattern(100_000)).unwrap();
     }
+
+    #[test_case]
+    fn a_short_name_has_eight_characters_at_most_and_three_in_the_extension() {
+        assert!(short_name_for("eightchr.txt").is_ok());
+        assert_eq!(short_name_for("ninechars.txt"), Err(FsError::BadName));
+        assert!(short_name_for("a.abc").is_ok());
+        assert_eq!(short_name_for("a.abcd"), Err(FsError::BadName));
+        assert_eq!(short_name_for(".hidden"), Err(FsError::BadName), "an empty base");
+    }
 }

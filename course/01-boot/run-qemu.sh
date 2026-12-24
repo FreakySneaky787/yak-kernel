@@ -42,6 +42,8 @@ all_lines_seen() {
     while IFS= read -r line; do
         grep -qF -- "$line" "$LOG" 2>/dev/null || return 1
     done < expected.txt
+    # a terminal wants "\r\n" at the end of a line: the lines of the log must end with a carriage return
+    grep -q $'\r$' "$LOG" 2>/dev/null || return 1
 }
 
 for _ in $(seq 1 "${KERNEL_TEST_TIMEOUT:-30}"); do

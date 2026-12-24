@@ -4,6 +4,7 @@
 /vendor/
 *.iso
 /course/*/kernel/target/
+/course/*/user/target/
 /course/*/build/
 /course/*/vendor/
 /CLAUDE.md

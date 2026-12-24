@@ -30,6 +30,20 @@
   - [23 – A heap for programs: brk and demand paging](course/23-demand-paging.md)
   - [24 – Floating point and SSE state](course/24-fpu.md)
   - [25 – Processes](course/25-processes.md)
+  - [26 – The shell as a program](course/26-shell.md)
+  - [27 – Pipes](course/27-pipes.md)
+  - [28 – Signals](course/28-signals.md)
+  - [29 – Threads and futexes](course/29-threads.md)
+  - [30 – The network: e1000, Ethernet, ARP, IPv4 and ping](course/30-network.md)
+  - [31 – UDP and sockets](course/31-sockets.md)
+  - [32 – TCP](course/32-tcp.md)
+  - [33 – DHCP, DNS and HTTP](course/33-dhcp-dns-http.md)
+  - [34 – SMEP, SMAP and XSAVE](course/34-smep-smap-xsave.md)
+  - [35 – Giving memory back](course/35-memory-reclaim.md)
+  - [36 – Testing how a kernel fails](course/36-failure.md)
+- [Exercises](exercises.md)
+- [Diagrams](diagrams.md)
+- [Glossary](glossary.md)
 
 # Understand the kernel
 

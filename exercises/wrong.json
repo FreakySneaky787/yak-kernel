@@ -1,0 +1,822 @@
+[
+ {
+  "id": "frame-alloc",
+  "name": "hands out frames past the last one",
+  "edits": [
+   [
+    "            if frame >= self.frame_count {\n                break; // the bits after the last frame\n            }\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "frame-alloc",
+  "name": "does not count the frame as used",
+  "edits": [
+   [
+    "            self.set_used(frame);\n            self.free_frames -= 1;\n            self.next_word = word;",
+    "            self.set_used(frame);\n            self.next_word = word;"
+   ]
+  ]
+ },
+ {
+  "id": "table-indices",
+  "name": "the levels in the wrong order",
+  "edits": [
+   [
+    "[39, 30, 21, 12].map",
+    "[12, 21, 30, 39].map"
+   ]
+  ]
+ },
+ {
+  "id": "table-indices",
+  "name": "8 bits per level instead of 9",
+  "edits": [
+   [
+    "(virt >> shift) & 0x1FF",
+    "(virt >> shift) & 0xFF"
+   ]
+  ]
+ },
+ {
+  "id": "scancodes",
+  "name": "the byte after a prefix is not swallowed",
+  "edits": [
+   [
+    "if core::mem::replace(&mut self.after_prefix, false) {",
+    "if core::mem::replace(&mut self.after_prefix, false) && false {"
+   ]
+  ]
+ },
+ {
+  "id": "scancodes",
+  "name": "Caps Lock also toggles on release",
+  "edits": [
+   [
+    "CAPS_LOCK if pressed => self.caps_lock = !self.caps_lock,",
+    "CAPS_LOCK => self.caps_lock = !self.caps_lock,"
+   ]
+  ]
+ },
+ {
+  "id": "scancodes",
+  "name": "the right Shift is ignored",
+  "edits": [
+   [
+    "RIGHT_SHIFT => self.right_shift = pressed,",
+    "RIGHT_SHIFT => {}"
+   ]
+  ]
+ },
+ {
+  "id": "short-name",
+  "name": "trailing spaces are kept",
+  "edits": [
+   [
+    "let text = text.trim_end();",
+    "let text = &*text;"
+   ]
+  ]
+ },
+ {
+  "id": "short-name",
+  "name": "the dot is always there",
+  "edits": [
+   [
+    "if !extension.is_empty() {\n        name.push('.');",
+    "if true {\n        name.push('.');"
+   ]
+  ]
+ },
+ {
+  "id": "parse-ip",
+  "name": "a fifth part is accepted",
+  "edits": [
+   [
+    "if parts.next().is_some() {\n        return None;\n    }\n    Some(ip)",
+    "Some(ip)"
+   ]
+  ]
+ },
+ {
+  "id": "parse-ip",
+  "name": "a sign is accepted",
+  "edits": [
+   [
+    "|| !part.bytes().all(|c| c.is_ascii_digit())",
+    "|| false"
+   ]
+  ]
+ },
+ {
+  "id": "parse-ip",
+  "name": "four digits are accepted",
+  "edits": [
+   [
+    "part.len() > 3",
+    "part.len() > 4"
+   ]
+  ]
+ },
+ {
+  "id": "dns-name",
+  "name": "a pointer to itself is followed",
+  "edits": [
+   [
+    "if target >= at {",
+    "if target > at {"
+   ]
+  ]
+ },
+ {
+  "id": "dns-name",
+  "name": "the length of the name is not limited",
+  "edits": [
+   [
+    "if total > MAX_NAME {",
+    "if false {"
+   ]
+  ]
+ },
+ {
+  "id": "dns-name",
+  "name": "the end is where the *last* pointer was",
+  "edits": [
+   [
+    "end.get_or_insert(at + 2);",
+    "end = Some(at + 2);"
+   ]
+  ]
+ },
+ {
+  "id": "damage",
+  "name": "the empty message is not made",
+  "edits": [
+   [
+    "for length in 0..golden.len() {",
+    "for length in 1..golden.len() {"
+   ]
+  ]
+ },
+ {
+  "id": "damage",
+  "name": "bytes are not set to 0xFF",
+  "edits": [
+   [
+    "for value in [0x00u8, 0xFF] {",
+    "for value in [0x00u8] {"
+   ]
+  ]
+ },
+ {
+  "id": "serial-write",
+  "name": "no \\r before \\n",
+  "edits": [
+   [
+    "send(b'\\r'); // terminals expect",
+    "let _ = 0; // terminals expect"
+   ]
+  ]
+ },
+ {
+  "id": "test-runner",
+  "name": "the number of tests is wrong",
+  "edits": [
+   [
+    "serial_println!(\"Running {} tests\", tests.len());",
+    "serial_println!(\"Running {} tests\", tests.len() + 1);"
+   ]
+  ]
+ },
+ {
+  "id": "test-runner",
+  "name": "the last test is not run",
+  "edits": [
+   [
+    "    for test in tests {",
+    "    for test in &tests[..tests.len() - 1] {"
+   ]
+  ]
+ },
+ {
+  "id": "console-scroll",
+  "name": "the rows are moved down instead of up",
+  "edits": [
+   [
+    "copy_within(row_pixels..used, 0)",
+    "copy_within(row_pixels..used - row_pixels, row_pixels)"
+   ]
+  ]
+ },
+ {
+  "id": "console-scroll",
+  "name": "the bottom row is not cleared",
+  "edits": [
+   [
+    "self.pixels[used - row_pixels..used].fill(BACKGROUND);",
+    "let _ = BACKGROUND;"
+   ]
+  ]
+ },
+ {
+  "id": "tss-descriptor",
+  "name": "type 0xB (busy) instead of 0x9",
+  "edits": [
+   [
+    "low |= 0x89 << 40;",
+    "low |= 0x8B << 40;"
+   ]
+  ]
+ },
+ {
+  "id": "tss-descriptor",
+  "name": "the high half has bits 24..",
+  "edits": [
+   [
+    "(low, base >> 32)",
+    "(low, base >> 24)"
+   ]
+  ]
+ },
+ {
+  "id": "idt-address",
+  "name": "middle piece from bit 15",
+  "edits": [
+   [
+    "self.offset_mid = (address >> 16) as u16;",
+    "self.offset_mid = (address >> 15) as u16;"
+   ]
+  ]
+ },
+ {
+  "id": "idt-address",
+  "name": "the gate is a trap gate (interrupts stay on)",
+  "edits": [
+   [
+    "self.type_attr = PRESENT_INTERRUPT_GATE;",
+    "self.type_attr = PRESENT_INTERRUPT_GATE | 1;"
+   ]
+  ]
+ },
+ {
+  "id": "sleep",
+  "name": "waits with a spin loop instead of hlt",
+  "edits": [
+   [
+    "unsafe { core::arch::asm!(\"hlt\", options(nomem, nostack)) };",
+    "core::hint::spin_loop();"
+   ]
+  ]
+ },
+ {
+  "id": "sleep",
+  "name": "the deadline is half as far",
+  "edits": [
+   [
+    "let deadline = ticks() + ticks_for(ms);",
+    "let deadline = ticks() + ticks_for(ms) / 2;"
+   ]
+  ]
+ },
+ {
+  "id": "heap-grow",
+  "name": "the step is not at least GROW_STEP",
+  "edits": [
+   [
+    "let bytes = bytes.max(GROW_STEP).next_multiple_of",
+    "let bytes = bytes.next_multiple_of"
+   ]
+  ]
+ },
+ {
+  "id": "heap-grow",
+  "name": "no limit",
+  "edits": [
+   [
+    "if self.end + bytes > START + MAX_SIZE {",
+    "if false {"
+   ]
+  ]
+ },
+ {
+  "id": "heap-grow",
+  "name": "always says true",
+  "edits": [
+   [
+    "        self.end == start + bytes\n",
+    "        true\n"
+   ]
+  ]
+ },
+ {
+  "id": "shell-words",
+  "name": "'' is no word",
+  "edits": [
+   [
+    "quote = Some(c);\n                in_word = true;",
+    "quote = Some(c);"
+   ]
+  ]
+ },
+ {
+  "id": "shell-words",
+  "name": "an unclosed quote is accepted",
+  "edits": [
+   [
+    "if let Some(open) = quote {\n        return Err",
+    "if let Some(open) = quote.filter(|_| false) {\n        return Err"
+   ]
+  ]
+ },
+ {
+  "id": "parse-madt",
+  "name": "a CPU that can only be enabled later is not counted",
+  "edits": [
+   [
+    "0 if u32_at(entry, 4) & 0b11 != 0",
+    "0 if u32_at(entry, 4) & 0b01 != 0"
+   ]
+  ]
+ },
+ {
+  "id": "parse-madt",
+  "name": "the last I/O APIC wins",
+  "edits": [
+   [
+    "1 if io_apic.is_none() =>",
+    "1 =>"
+   ]
+  ]
+ },
+ {
+  "id": "parse-madt",
+  "name": "a broken record does not end the walk",
+  "edits": [
+   [
+    "if length < 2 || at + length > table.len() {",
+    "if false {"
+   ]
+  ]
+ },
+ {
+  "id": "first-stack",
+  "name": "entry in r13",
+  "edits": [
+   [
+    "[0, 0, 0, entry, 0, 0, trampoline]",
+    "[0, 0, entry, 0, 0, 0, trampoline]"
+   ]
+  ]
+ },
+ {
+  "id": "first-stack",
+  "name": "the stack pointer is one value too high",
+  "edits": [
+   [
+    "top - 8 * frame.len() as u64",
+    "top - 8 * (frame.len() as u64 - 1)"
+   ]
+  ]
+ },
+ {
+  "id": "wait-online",
+  "name": "does not stop when the CPU is there",
+  "edits": [
+   [
+    "while time::ticks() < end && !ONLINE[cpu].load(Ordering::Acquire) {",
+    "while time::ticks() < end {"
+   ]
+  ]
+ },
+ {
+  "id": "wait-online",
+  "name": "always says true",
+  "edits": [
+   [
+    "    ONLINE[cpu].load(Ordering::Acquire)\n}",
+    "    true\n}"
+   ]
+  ]
+ },
+ {
+  "id": "kick-idle-cpu",
+  "name": "also this CPU",
+  "edits": [
+   [
+    "(0..MAX_CPUS).find(|&cpu| cpu != me && idle(cpu))",
+    "(0..MAX_CPUS).find(|&cpu| idle(cpu))"
+   ]
+  ]
+ },
+ {
+  "id": "kick-idle-cpu",
+  "name": "a busy CPU is kicked too",
+  "edits": [
+   [
+    "self.idle[cpu].is_some() && self.current[cpu] == self.idle[cpu]",
+    "self.idle[cpu].is_some()"
+   ]
+  ]
+ },
+ {
+  "id": "check-request",
+  "name": "a length that is no multiple of the sector size passes",
+  "edits": [
+   [
+    "if len == 0 || len % SECTOR_SIZE != 0 {",
+    "if len == 0 {"
+   ]
+  ]
+ },
+ {
+  "id": "check-request",
+  "name": "the last sector of the disk is out of range",
+  "edits": [
+   [
+    "Some(end) if end <= sector_count",
+    "Some(end) if end < sector_count"
+   ]
+  ]
+ },
+ {
+  "id": "check-request",
+  "name": "a huge lba wraps around",
+  "edits": [
+   [
+    "match lba.checked_add((len / SECTOR_SIZE) as u64) {",
+    "match Some(lba.wrapping_add((len / SECTOR_SIZE) as u64)) {"
+   ]
+  ]
+ },
+ {
+  "id": "short-name-for",
+  "name": "nine characters are a base",
+  "edits": [
+   [
+    "base.len() > 8",
+    "base.len() > 9"
+   ]
+  ]
+ },
+ {
+  "id": "short-name-for",
+  "name": "mixed case is accepted",
+  "edits": [
+   [
+    "if lower && part.bytes().any(|c| c.is_ascii_uppercase()) {",
+    "if false {"
+   ]
+  ]
+ },
+ {
+  "id": "short-name-for",
+  "name": "the first dot, not the last",
+  "edits": [
+   [
+    "match name.rfind('.') {",
+    "match name.find('.') {"
+   ]
+  ]
+ },
+ {
+  "id": "cache-keep",
+  "name": "the newest sector is dropped",
+  "edits": [
+   [
+    ".min_by_key(|(_, s)| s.used)",
+    ".max_by_key(|(_, s)| s.used)"
+   ]
+  ]
+ },
+ {
+  "id": "cache-keep",
+  "name": "a hit does not renew the time",
+  "edits": [
+   [
+    "sector.data.copy_from_slice(data);\n            sector.used = self.clock;\n            return;",
+    "sector.data.copy_from_slice(data);\n            return;"
+   ]
+  ]
+ },
+ {
+  "id": "cache-keep",
+  "name": "one sector too many",
+  "edits": [
+   [
+    "if self.sectors.len() == self.capacity {",
+    "if self.sectors.len() > self.capacity {"
+   ]
+  ]
+ },
+ {
+  "id": "user-bytes",
+  "name": "no limit at USER_END",
+  "edits": [
+   [
+    "    if end > USER_END {\n        return None;\n    }\n    let mut page = align_down(address, PAGE_SIZE);\n    while page < end {\n        if !paging::flags(page)?.contains(Flags::USER) {",
+    "    let mut page = align_down(address, PAGE_SIZE);\n    while page < end {\n        if !paging::flags(page)?.contains(Flags::USER) {"
+   ]
+  ]
+ },
+ {
+  "id": "user-bytes",
+  "name": "kernel pages are accepted",
+  "edits": [
+   [
+    "if !paging::flags(page)?.contains(Flags::USER) {",
+    "if paging::flags(page).is_none() {"
+   ]
+  ]
+ },
+ {
+  "id": "user-bytes",
+  "name": "length 0 is looked at like any other",
+  "edits": [
+   [
+    "    if length == 0 {\n        // nothing to read",
+    "    if false {\n        // nothing to read"
+   ]
+  ]
+ },
+ {
+  "id": "page-flags",
+  "name": "writable segments are code",
+  "edits": [
+   [
+    "(true, false) => Flags::USER_DATA,",
+    "(true, false) => Flags::USER_CODE,"
+   ]
+  ]
+ },
+ {
+  "id": "page-flags",
+  "name": "read-only segments are writable",
+  "edits": [
+   [
+    "(false, false) => Flags::USER_READ_ONLY,",
+    "(false, false) => Flags::USER_DATA,"
+   ]
+  ]
+ },
+ {
+  "id": "range-allows",
+  "name": "only the user flag is needed",
+  "edits": [
+   [
+    "flags.contains(needed)",
+    "flags.contains(Flags::USER)"
+   ]
+  ]
+ },
+ {
+  "id": "range-allows",
+  "name": "no limit at USER_END",
+  "edits": [
+   [
+    "    if end > USER_END {\n        return false;\n    }\n    let mut page = align_down(address, PAGE_SIZE);\n    while page < end {\n        if !paging::flags(page).is_some_and",
+    "    let mut page = align_down(address, PAGE_SIZE);\n    while page < end {\n        if !paging::flags(page).is_some_and"
+   ]
+  ]
+ },
+ {
+  "id": "brk",
+  "name": "frames are not given back",
+  "edits": [
+   [
+    "            pmm::free_frame(frame);\n        }\n    }\n    interrupts::without_interrupts(|| {\n        if let Some(entry) = HEAPS",
+    "            let _ = frame;\n        }\n    }\n    interrupts::without_interrupts(|| {\n        if let Some(entry) = HEAPS"
+   ]
+  ]
+ },
+ {
+  "id": "brk",
+  "name": "the new break is not stored",
+  "edits": [
+   [
+    "entry.end = address;",
+    "entry.end = entry.end;"
+   ]
+  ]
+ },
+ {
+  "id": "brk",
+  "name": "one page is not given back",
+  "edits": [
+   [
+    "for page in (new_end..old_end).step_by(PAGE_SIZE as usize) {",
+    "for page in (new_end..old_end).step_by(PAGE_SIZE as usize).skip(1) {"
+   ]
+  ]
+ },
+ {
+  "id": "fpu-init",
+  "name": "CR0.MP is not set",
+  "edits": [
+   [
+    "| CR0_MP | CR0_NE",
+    "| CR0_NE"
+   ]
+  ]
+ },
+ {
+  "id": "fpu-init",
+  "name": "MXCSR is 0 (all exceptions unmasked)",
+  "edits": [
+   [
+    "let mxcsr = DEFAULT_MXCSR;",
+    "let mxcsr = 0u32;"
+   ]
+  ]
+ },
+ {
+  "id": "fpu-init",
+  "name": "the xmm registers of the default state are not cleared",
+  "edits": [
+   [
+    "state.0[XMM0..XMM0 + 256].fill(0);",
+    "let _ = XMM0;"
+   ]
+  ]
+ },
+ {
+  "id": "wait-child",
+  "name": "any process may wait for any child",
+  "edits": [
+   [
+    "Some(child) if child.parent == parent => children.remove(&pid),",
+    "Some(_) => children.remove(&pid),"
+   ]
+  ]
+ },
+ {
+  "id": "wait-child",
+  "name": "the status is off by one bit",
+  "edits": [
+   [
+    "Ok(child.program.join().status())",
+    "Ok(child.program.join().status() ^ 1)"
+   ]
+  ]
+ },
+ {
+  "id": "user-shell-split",
+  "name": "\"\" is no word",
+  "edits": [
+   [
+    "quoted = !quoted;\n                    in_word = true;",
+    "quoted = !quoted;"
+   ]
+  ]
+ },
+ {
+  "id": "user-shell-split",
+  "name": "a space in quotes ends the word",
+  "edits": [
+   [
+    "b' ' if !quoted => {",
+    "b' ' => {"
+   ]
+  ]
+ },
+ {
+  "id": "dup2",
+  "name": "dup2(fd, fd) closes the descriptor",
+  "edits": [
+   [
+    "    if old == new {\n        return Ok(new);\n    }\n",
+    "    "
+   ]
+  ]
+ },
+ {
+  "id": "dup2",
+  "name": "answers old instead of new",
+  "edits": [
+   [
+    "    drop(previous);\n    Ok(new)",
+    "    drop(previous);\n    Ok(old)"
+   ]
+  ]
+ },
+ {
+  "id": "take-signal",
+  "name": "the highest pending signal",
+  "edits": [
+   [
+    "state.pending.trailing_zeros() as u64",
+    "63 - state.pending.leading_zeros() as u64"
+   ]
+  ]
+ },
+ {
+  "id": "take-signal",
+  "name": "the signal stays pending",
+  "edits": [
+   [
+    "let signal = state.pending.trailing_zeros() as u64;\n        state.pending &= !bit(signal);",
+    "let signal = state.pending.trailing_zeros() as u64;"
+   ]
+  ]
+ },
+ {
+  "id": "futex-wake",
+  "name": "the newest sleepers are woken",
+  "edits": [
+   [
+    "queue.drain(..take).collect()",
+    "queue.drain(queue.len() - take..).collect()"
+   ]
+  ]
+ },
+ {
+  "id": "futex-wake",
+  "name": "an empty queue is kept",
+  "edits": [
+   [
+    "let woken = queue.drain(..take).collect();\n        if queue.is_empty() {\n            queues.remove(&key);\n        }",
+    "let woken = queue.drain(..take).collect();"
+   ]
+  ]
+ },
+ {
+  "id": "futex-wake",
+  "name": "says how many it was asked for",
+  "edits": [
+   [
+    "    woken.len() as u64\n}",
+    "    count\n}"
+   ]
+  ]
+ },
+ {
+  "id": "udp-sum",
+  "name": "protocol and zero byte swapped",
+  "edits": [
+   [
+    "&[0, PROTOCOL_UDP]",
+    "&[PROTOCOL_UDP, 0]"
+   ]
+  ]
+ },
+ {
+  "id": "udp-sum",
+  "name": "the length is not in the pseudo header",
+  "edits": [
+   [
+    "    block.extend_from_slice(&(segment.len() as u16).to_be_bytes());\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "copy-from-user",
+  "name": "no check that the program may read",
+  "edits": [
+   [
+    "if !readable(address, length) {",
+    "if false {"
+   ]
+  ]
+ },
+ {
+  "id": "copy-from-user",
+  "name": "copies without opening the door",
+  "edits": [
+   [
+    "        with_user_access(|| unsafe {\n            core::ptr::copy_nonoverlapping(address as *const u8, bytes.as_mut_ptr(), bytes.len());\n        });",
+    "        (|| unsafe {\n            core::ptr::copy_nonoverlapping(address as *const u8, bytes.as_mut_ptr(), bytes.len());\n        })();"
+   ]
+  ]
+ },
+ {
+  "id": "shootdown",
+  "name": "not the CPU it runs on... skips CPU 0",
+  "edits": [
+   [
+    "for cpu in 0..smp::online() {\n        let list",
+    "for cpu in 1..smp::online() {\n        let list"
+   ]
+  ]
+ },
+ {
+  "id": "shootdown",
+  "name": "only CPU 0",
+  "edits": [
+   [
+    "for cpu in 0..smp::online() {\n        let list",
+    "for cpu in 0..1 {\n        let list"
+   ]
+  ]
+ },
+ {
+  "id": "shootdown",
+  "name": "no counting of shootdowns",
+  "edits": [
+   [
+    "    SHOOTDOWNS.fetch_add(1, core::sync::atomic::Ordering::Relaxed);\n",
+    ""
+   ]
+  ]
+ }
+]

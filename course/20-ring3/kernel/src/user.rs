@@ -399,4 +399,25 @@ mod tests {
         });
         task::join(thread);
     }
+
+    #[test_case]
+    fn memory_is_the_programs_only_if_its_page_says_user() {
+        const PAGE: u64 = 0x40_8000; // in the lower half, where programs live - but only the flags say whose it is
+        static KERNEL_BYTE: u8 = 7;
+        assert!(
+            user_bytes(&KERNEL_BYTE as *const u8 as u64, 1).is_none(),
+            "the kernel's half"
+        );
+        let frame = crate::pmm::alloc_frame_zeroed().expect("a frame");
+        paging::map(PAGE, frame, Flags::DATA).unwrap(); // mapped and writable, but not for ring 3
+        assert!(user_bytes(PAGE, 1).is_none(), "a page without the user flag");
+        paging::unmap(PAGE).unwrap();
+        paging::map(PAGE, frame, Flags::USER_DATA).unwrap();
+        assert!(
+            user_bytes(PAGE, 8).is_some_and(|bytes| bytes == [0u8; 8]),
+            "the same page with it"
+        );
+        paging::unmap(PAGE).unwrap();
+        crate::pmm::free_frame(frame);
+    }
 }

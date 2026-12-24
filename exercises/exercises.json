@@ -1,0 +1,262 @@
+[
+ {
+  "id": "serial-write",
+  "chapter": "01-boot",
+  "file": "kernel/src/serial.rs",
+  "fn": "write_str",
+  "title": "Text on the serial port",
+  "cmd": "make"
+ },
+ {
+  "id": "test-runner",
+  "chapter": "02-tests",
+  "file": "kernel/src/testing.rs",
+  "fn": "runner",
+  "title": "The test runner"
+ },
+ {
+  "id": "console-scroll",
+  "chapter": "03-console",
+  "file": "kernel/src/console.rs",
+  "fn": "scroll",
+  "title": "Scrolling the console"
+ },
+ {
+  "id": "tss-descriptor",
+  "chapter": "04-gdt",
+  "file": "kernel/src/gdt.rs",
+  "fn": "tss_descriptor",
+  "title": "The 16 bytes of a TSS descriptor"
+ },
+ {
+  "id": "idt-address",
+  "chapter": "05-interrupts",
+  "file": "kernel/src/idt.rs",
+  "fn": "set_address",
+  "title": "A handler address in three pieces"
+ },
+ {
+  "id": "sleep",
+  "chapter": "06-timer",
+  "file": "kernel/src/time.rs",
+  "fn": "sleep_ms",
+  "title": "Sleeping without work"
+ },
+ {
+  "id": "scancodes",
+  "chapter": "07-keyboard",
+  "file": "kernel/src/scancode.rs",
+  "fn": "feed",
+  "title": "From keyboard bytes to keys"
+ },
+ {
+  "id": "frame-alloc",
+  "chapter": "08-frames",
+  "file": "kernel/src/pmm.rs",
+  "fn": "alloc",
+  "title": "The lowest free frame"
+ },
+ {
+  "id": "table-indices",
+  "chapter": "09-paging",
+  "file": "kernel/src/paging.rs",
+  "fn": "indices",
+  "title": "Which entry in which table"
+ },
+ {
+  "id": "heap-grow",
+  "chapter": "10-heap",
+  "file": "kernel/src/heap.rs",
+  "fn": "grow",
+  "title": "Making the heap bigger"
+ },
+ {
+  "id": "shell-words",
+  "chapter": "11-shell",
+  "file": "kernel/src/words.rs",
+  "fn": "split",
+  "title": "Words with quotes"
+ },
+ {
+  "id": "parse-madt",
+  "chapter": "12-apic",
+  "file": "kernel/src/acpi.rs",
+  "fn": "parse_madt",
+  "title": "Reading the MADT"
+ },
+ {
+  "id": "first-stack",
+  "chapter": "13-threads",
+  "file": "kernel/src/task.rs",
+  "fn": "first_stack",
+  "title": "The first stack of a thread"
+ },
+ {
+  "id": "wait-online",
+  "chapter": "14-smp",
+  "file": "kernel/src/smp.rs",
+  "fn": "wait_online",
+  "title": "Waiting for another CPU"
+ },
+ {
+  "id": "kick-idle-cpu",
+  "chapter": "15-scheduler",
+  "file": "kernel/src/task.rs",
+  "fn": "kick_idle_cpu",
+  "title": "Waking an idle CPU"
+ },
+ {
+  "id": "check-request",
+  "chapter": "16-ahci",
+  "file": "kernel/src/block.rs",
+  "fn": "check_request",
+  "title": "Is this request for the disk sane?"
+ },
+ {
+  "id": "short-name",
+  "chapter": "17-fat32",
+  "file": "kernel/src/fat32.rs",
+  "fn": "short_name",
+  "title": "An 8.3 name as text"
+ },
+ {
+  "id": "short-name-for",
+  "chapter": "18-fat32-write",
+  "file": "kernel/src/fat32.rs",
+  "fn": "short_name_for",
+  "title": "A name in 8.3 form"
+ },
+ {
+  "id": "cache-keep",
+  "chapter": "19-disk-irq",
+  "file": "kernel/src/block.rs",
+  "fn": "keep",
+  "title": "Keeping a sector in the cache"
+ },
+ {
+  "id": "user-bytes",
+  "chapter": "20-ring3",
+  "file": "kernel/src/user.rs",
+  "fn": "user_bytes",
+  "title": "Bytes of a program, checked"
+ },
+ {
+  "id": "page-flags",
+  "chapter": "21-elf",
+  "file": "kernel/src/elf.rs",
+  "fn": "page_flags",
+  "title": "What the pages of a segment may do"
+ },
+ {
+  "id": "range-allows",
+  "chapter": "22-files",
+  "file": "kernel/src/user.rs",
+  "fn": "range_allows",
+  "title": "May the program use this range?"
+ },
+ {
+  "id": "brk",
+  "chapter": "23-demand-paging",
+  "file": "kernel/src/demand.rs",
+  "fn": "brk",
+  "title": "Moving the break"
+ },
+ {
+  "id": "fpu-init",
+  "chapter": "24-fpu",
+  "file": "kernel/src/fpu.rs",
+  "fn": "init",
+  "title": "Switching the FPU on"
+ },
+ {
+  "id": "wait-child",
+  "chapter": "25-processes",
+  "file": "kernel/src/process.rs",
+  "fn": "wait",
+  "title": "Waiting for a child"
+ },
+ {
+  "id": "user-shell-split",
+  "chapter": "26-shell",
+  "file": "user/src/bin/sh.rs",
+  "fn": "split",
+  "title": "The shell's words, without an allocator"
+ },
+ {
+  "id": "dup2",
+  "chapter": "27-pipes",
+  "file": "kernel/src/files.rs",
+  "fn": "dup2",
+  "title": "Copying a descriptor over another"
+ },
+ {
+  "id": "take-signal",
+  "chapter": "28-signals",
+  "file": "kernel/src/signal.rs",
+  "fn": "take",
+  "title": "Taking the lowest pending signal"
+ },
+ {
+  "id": "futex-wake",
+  "chapter": "29-threads",
+  "file": "kernel/src/futex.rs",
+  "fn": "wake",
+  "title": "Waking sleepers of an address"
+ },
+ {
+  "id": "internet-checksum",
+  "chapter": "30-network",
+  "file": "kernel/src/net.rs",
+  "fn": "checksum",
+  "title": "The Internet checksum"
+ },
+ {
+  "id": "parse-ip",
+  "chapter": "30-network",
+  "file": "kernel/src/net.rs",
+  "fn": "parse_ip",
+  "title": "\"10.0.2.2\" as four bytes"
+ },
+ {
+  "id": "udp-sum",
+  "chapter": "31-sockets",
+  "file": "kernel/src/udp.rs",
+  "fn": "udp_sum",
+  "title": "The UDP checksum"
+ },
+ {
+  "id": "sequence-before",
+  "chapter": "32-tcp",
+  "file": "kernel/src/tcp.rs",
+  "fn": "before",
+  "title": "Is a sequence number before another?"
+ },
+ {
+  "id": "dns-name",
+  "chapter": "33-dhcp-dns-http",
+  "file": "user/src/dns.rs",
+  "fn": "read_name",
+  "title": "A DNS name with pointers"
+ },
+ {
+  "id": "copy-from-user",
+  "chapter": "34-smep-smap-xsave",
+  "file": "kernel/src/uaccess.rs",
+  "fn": "copy_from_user",
+  "title": "Copying from the program, with the door open"
+ },
+ {
+  "id": "shootdown",
+  "chapter": "35-memory-reclaim",
+  "file": "kernel/src/tlb.rs",
+  "fn": "shootdown",
+  "title": "A TLB shootdown"
+ },
+ {
+  "id": "damage",
+  "chapter": "36-failure",
+  "file": "kernel/src/chaos.rs",
+  "fn": "for_each_damage",
+  "title": "Every damage of a message"
+ }
+]

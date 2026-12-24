@@ -181,7 +181,7 @@ Close the QEMU window to stop it.
 
 ## The test
 `make test` boots the same image without a window, writes the serial output to `build/serial.log` and passes when
-every line of `expected.txt` appears in it within 30 seconds. Remove the `Hello` line from `kmain` and the test
+every line of `expected.txt` appears in it within 30 seconds – and the log has the carriage return (`\r`) before its line feeds that a terminal wants (added after the exercises showed that a `write_str` without it passed; see `docs/exercises.md`). Remove the `Hello` line from `kmain` and the test
 fails with both the expected and the actual output – try it. This is the pattern for the whole course: every
 chapter has a test that fails without the chapter's code.
 

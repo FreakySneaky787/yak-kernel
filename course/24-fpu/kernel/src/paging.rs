@@ -188,8 +188,14 @@ fn table(address: PhysAddr) -> &'static mut Table {
     unsafe { &mut *address.as_mut_ptr::<Table>() }
 }
 
-/// Only one change to the tables at a time. No interrupt handler maps pages, so interrupts may stay on.
+/// Only one change to the tables at a time - with interrupts off while the lock is held: since chapter 23 the page
+/// fault handler maps pages (a heap page, on its first touch), and a handler that waits for a lock whose holder it
+/// interrupted waits for ever, on one CPU (bug #35).
 static LOCK: Mutex<()> = Mutex::new(());
+
+/// For the tests: were interrupts ever on while `LOCK` was held?
+#[cfg(test)]
+static INTERRUPTS_ON_WITH_LOCK: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
 
 /// The physical address `virt` is mapped to, or `None` - what the CPU does on every memory access, in software.
 pub fn translate(virt: u64) -> Option<PhysAddr> {
@@ -246,7 +252,13 @@ pub fn map_in(root: PhysAddr, virt: u64, frame: PhysAddr, flags: Flags) -> Resul
     if virt % PAGE_SIZE != 0 || !frame.is_page_aligned() {
         return Err(MapError::NotAligned);
     }
+    crate::interrupts::without_interrupts(|| map_locked(root, virt, frame, flags))
+}
+
+fn map_locked(root: PhysAddr, virt: u64, frame: PhysAddr, flags: Flags) -> Result<(), MapError> {
     let _lock = LOCK.lock();
+    #[cfg(test)]
+    INTERRUPTS_ON_WITH_LOCK.fetch_or(crate::interrupts::enabled(), Ordering::SeqCst);
     let [i4, i3, i2, i1] = indices(virt);
     let mut entries = &mut table(root).0;
     for index in [i4, i3, i2] {
@@ -274,7 +286,13 @@ pub fn map_in(root: PhysAddr, virt: u64, frame: PhysAddr, flags: Flags) -> Resul
 
 /// Removes the mapping of the page at `virt` and returns its frame - the caller decides whether to free it.
 pub fn unmap(virt: u64) -> Option<PhysAddr> {
+    crate::interrupts::without_interrupts(|| unmap_locked(virt))
+}
+
+fn unmap_locked(virt: u64) -> Option<PhysAddr> {
     let _lock = LOCK.lock();
+    #[cfg(test)]
+    INTERRUPTS_ON_WITH_LOCK.fetch_or(crate::interrupts::enabled(), Ordering::SeqCst);
     let [i4, i3, i2, i1] = indices(virt);
     let mut entries = &mut table(read_cr3()).0;
     for index in [i4, i3, i2] {
@@ -348,6 +366,23 @@ mod tests {
         assert_eq!(translate(frame.to_virt() + 123), Some(PhysAddr(frame.0 + 123)));
         pmm::free_frame(frame);
         assert_eq!(translate(0x62000), None); // the lower half is empty (chapter 8's page fault)
+    }
+
+    #[test_case]
+    fn the_tables_are_changed_with_interrupts_off() {
+        // The page fault handler maps a heap page with interrupts off. If a thread held the lock with interrupts on
+        // and the timer took the CPU from it, the handler would wait for the lock for ever - on one CPU (bug #35).
+        let frame = pmm::alloc_frame_zeroed().unwrap();
+        assert!(crate::interrupts::enabled(), "a test runs with interrupts on");
+        INTERRUPTS_ON_WITH_LOCK.store(false, Ordering::SeqCst);
+        map(SCRATCH, frame, Flags::DATA).unwrap();
+        assert_eq!(unmap(SCRATCH), Some(frame));
+        assert!(
+            !INTERRUPTS_ON_WITH_LOCK.load(Ordering::SeqCst),
+            "interrupts were on while the lock was held"
+        );
+        assert!(crate::interrupts::enabled(), "and they are on again afterwards");
+        pmm::free_frame(frame);
     }
 
     #[test_case]

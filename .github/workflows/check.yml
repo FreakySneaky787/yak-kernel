@@ -62,7 +62,8 @@ jobs:
 
   course:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # `make course` for 36 chapters took 42 minutes on the machine where they were written (limit was 30); not measured on a GitHub runner
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Host packages

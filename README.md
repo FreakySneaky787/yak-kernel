@@ -10,8 +10,8 @@ book with navigation and search.
 
 ![YAK shell running in QEMU: uname, cpu, netinfo, ps and df](docs/images/shell.png)
 
-> **Status:** release **1.1.0** – a hobby / learning project (see [docs/GOALS.md](docs/GOALS.md) and
-> [docs/PROGRESS.md](docs/PROGRESS.md)); the [course](docs/course/README.md) has chapters 1–25 so far (release 1.1.0 shipped chapters 1–20). The project is developed together with an AI assistant.
+> **Status:** release **2.0.0** – a hobby / learning project (see [docs/GOALS.md](docs/GOALS.md) and
+> [docs/PROGRESS.md](docs/PROGRESS.md)); the [course](docs/course/README.md) has chapters 1–36 and exercises (release 1.1.0 shipped chapters 1–20; the kernel itself has not changed since). The project is developed together with an AI assistant.
 
 ## What is in it
 | Area | What YAK does |

@@ -1,0 +1,128 @@
+[
+ {
+  "id": "M1",
+  "file": "kernel/src/net.rs",
+  "old": "    if checksum(&packet[..header_length]) != 0 {\n        return Err(Ipv4Error::BadChecksum);",
+  "new": "    if false {\n        return Err(Ipv4Error::BadChecksum);",
+  "why": "the IPv4 header checksum is not checked"
+ },
+ {
+  "id": "M2",
+  "file": "kernel/src/udp.rs",
+  "old": "    if checksum != 0 && udp_sum(source, destination, segment) != 0 {",
+  "new": "    if false {",
+  "why": "the UDP checksum is not checked"
+ },
+ {
+  "id": "M3",
+  "file": "kernel/src/tcp.rs",
+  "old": "    if tcp_sum(source, destination, bytes) != 0 {\n        return Err(ParseError::BadChecksum);",
+  "new": "    if false {\n        return Err(ParseError::BadChecksum);",
+  "why": "the TCP checksum is not checked"
+ },
+ {
+  "id": "M4",
+  "file": "kernel/src/tcp.rs",
+  "old": "    fn retransmit(&mut self) {\n        match self.state {",
+  "new": "    fn retransmit(&mut self) {\n        if self.rto > 0 {\n            return;\n        }\n        match self.state {",
+  "why": "a segment that was not acknowledged is never sent again"
+ },
+ {
+  "id": "M5",
+  "file": "kernel/src/tlb.rs",
+  "old": "        smp::run_on(cpu, move || forget_here(&list));",
+  "new": "        let _ = (cpu, list);",
+  "why": "the shootdown sends nothing"
+ },
+ {
+  "id": "M6",
+  "file": "kernel/src/stack.rs",
+  "old": "        let at = pool.free.iter().position(|stack| stack.pages == pages);",
+  "new": "        let at: Option<usize> = None;",
+  "why": "stack addresses are never reused"
+ },
+ {
+  "id": "M7",
+  "file": "kernel/src/paging.rs",
+  "old": "            if table(entry.address()).0.iter().all(|e| !e.is(Flags::PRESENT)) {",
+  "new": "            if false {",
+  "why": "emptied page tables are not given back"
+ },
+ {
+  "id": "M8",
+  "file": "kernel/src/uaccess.rs",
+  "old": "            unsafe { asm!(\"stac\", options(nostack)) };",
+  "new": "            let _ = 0;",
+  "why": "the kernel never opens the SMAP door"
+ },
+ {
+  "id": "M9",
+  "file": "user/src/http.rs",
+  "old": "    if !(100..=599).contains(&status) {",
+  "new": "    if false {",
+  "why": "a status outside 100..599 is accepted"
+ },
+ {
+  "id": "M10",
+  "file": "kernel/src/task.rs",
+  "old": "    let stack = stack::alloc(STACK_PAGES)?;",
+  "new": "    let stack = stack::alloc(STACK_PAGES).expect(\"frames for a thread stack\");",
+  "why": "a thread without a frame for its stack is a panic again"
+ },
+ {
+  "id": "M11",
+  "file": "kernel/src/inject.rs",
+  "old": "    if countdown == 1 {\n        FIRED.store(1, Ordering::SeqCst);\n        return true;",
+  "new": "    if countdown == 1 {\n        FIRED.store(1, Ordering::SeqCst);\n        return false;",
+  "why": "the injected failure is announced but does not happen"
+ },
+ {
+  "id": "M12",
+  "file": "kernel/src/stack.rs",
+  "old": "                give_up(stack, page - 1);\n                return Err(MapError::OutOfFrames);",
+  "new": "                return Err(MapError::OutOfFrames);",
+  "why": "a stack that fails half way keeps the pages it made"
+ },
+ {
+  "id": "M13",
+  "file": "kernel/src/task.rs",
+  "old": "    stack::settle();\n}",
+  "new": "}",
+  "why": "stacks that were given back are never settled"
+ },
+ {
+  "id": "M14",
+  "file": "kernel/src/demand.rs",
+  "old": "        paging::release(new_end, old_end);",
+  "new": "        let _ = (new_end, old_end);",
+  "why": "brk gives nothing back"
+ },
+ {
+  "id": "M15",
+  "file": "kernel/src/thread.rs",
+  "old": "            .find(|stack| stack.top() == top && stack.state == StackState::InUse)",
+  "new": "            .find(|stack| stack.top() == top)",
+  "why": "a stack can be freed twice"
+ },
+ {
+  "id": "M16",
+  "file": "kernel/src/fpu.rs",
+  "old": "            state.0[YMM_HI0..YMM_HI0 + 256].fill(0);\n            state.0[XSTATE_BV] &= !(XCR0_AVX as u8);",
+  "new": "            let _ = 0;",
+  "why": "the default state of a new thread keeps what the registers held (chapter 34's counter-check N: nothing went red then)"
+ },
+ {
+  "id": "M17",
+  "file": "kernel/src/tlb.rs",
+  "old": "const FLUSH_ALL_FROM: usize = 32;",
+  "new": "const FLUSH_ALL_FROM: usize = 100_000;",
+  "why": "a shootdown of many pages flushes page by page, however many"
+ },
+ {
+  "id": "M18",
+  "file": "kernel/src/pmm.rs",
+  "old": "    if crate::inject::frame_fails() {",
+  "new": "    if false {",
+  "why": "the frame allocator does not ask the injection"
+ }
+]

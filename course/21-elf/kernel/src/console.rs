@@ -124,10 +124,15 @@ pub fn init() {
 #[doc(hidden)]
 pub fn _print(args: fmt::Arguments) {
     use fmt::Write;
-    let _ = crate::serial::Serial.write_fmt(args);
-    if let Some(console) = CONSOLE.lock().as_mut() {
-        let _ = console.write_fmt(args);
-    }
+    // With interrupts off while the console is locked: a handler that prints (an exception of a program, say) while
+    // the thread it interrupted holds the lock would wait for it forever - on one CPU nobody else can release it
+    // (bug #34).
+    crate::interrupts::without_interrupts(|| {
+        let _ = crate::serial::Serial.write_fmt(args);
+        if let Some(console) = CONSOLE.lock().as_mut() {
+            let _ = console.write_fmt(args);
+        }
+    });
 }
 
 /// Like `std`'s `print!`: to the screen and the serial port.
@@ -219,5 +224,23 @@ mod tests {
                 .iter()
                 .all(|&p| p == BACKGROUND)
         }));
+    }
+
+    #[test_case]
+    fn printing_happens_with_interrupts_off() {
+        // The text is formatted while the console is locked: a timer interrupt there could switch to a thread that
+        // prints from a handler - and that one would wait for the lock for ever (bug #34).
+        struct Probe(core::cell::Cell<Option<bool>>);
+        impl fmt::Display for Probe {
+            fn fmt(&self, _: &mut fmt::Formatter) -> fmt::Result {
+                self.0.set(Some(crate::interrupts::enabled()));
+                Ok(())
+            }
+        }
+        assert!(crate::interrupts::enabled(), "a test runs with interrupts on");
+        let probe = Probe(core::cell::Cell::new(None));
+        _print(format_args!("{}", probe));
+        assert_eq!(probe.0.get(), Some(false));
+        assert!(crate::interrupts::enabled(), "and they are on again afterwards");
     }
 }

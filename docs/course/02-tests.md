@@ -131,7 +131,7 @@ In test mode it starts QEMU without a window, with a timeout, and translates the
     esac
 ```
 
-The timeout matters: a test that hangs must fail too, or nobody notices. The check from chapter 1 (the normal
+The timeout matters: a test that hangs must fail too, or nobody notices. One more check sits in front of the `case`: the runner says `Running N tests`, and the script counts the `[ok]` in the output – if it is not N, the run fails, whatever the exit status said (added after the exercises showed that a runner that skips the last test, or announces a wrong number, passed; see `docs/exercises.md`). The check from chapter 1 (the normal
 kernel prints the lines of `expected.txt`) is still there as `KERNEL_MODE=check`.
 
 ## Run it

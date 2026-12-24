@@ -1,0 +1,3 @@
+The kernel reads a byte of a user page without opening the door ...
+EXCEPTION: PAGE FAULT at address 0x0000000060000000
+  cause: protection violation, read, kernel mode

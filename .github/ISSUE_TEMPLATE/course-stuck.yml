@@ -38,6 +38,17 @@ body:
         - 23 – A heap for programs: brk and demand paging
         - 24 – Floating point and SSE state
         - 25 – Processes
+        - 26 – The shell as a program
+        - 27 – Pipes
+        - 28 – Signals
+        - 29 – Threads and futexes
+        - 30 – The network
+        - 31 – UDP and sockets
+        - 32 – TCP
+        - 33 – DHCP, DNS and HTTP
+        - 34 – SMEP, SMAP and XSAVE
+        - 35 – Giving memory back
+        - 36 – Testing how a kernel fails
     validations:
       required: true
   - type: dropdown
