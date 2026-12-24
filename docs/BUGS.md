@@ -487,6 +487,13 @@ Format: number · date · title, then symptom → cause → fix → test.
 - **Test:** the test itself; 11 runs of the SMP series of chapter 36 (8x 1 CPU, 2x 2, 1x 4) and `make test` pass.
 - **Remember:** a test that shows a *danger* must not demand that the danger happens every time; demand it in at least one of many tries, and demand the *protection* in every one.
 
+### #41 · 2026-12-24 · Course chapters 33–36: a test demanded of the host's network what it does not promise
+- **Symptom:** the first CI run of pull request #27 (release 2.0.0): `make course` failed in chapters 33, 34, 35 and 36 – `kernel::appproto::a_name_is_found_by_dns_and_the_host_header_says_it` expected `http: connect to 10.0.2.101 port 81: -111` and got `-110`. The same tests had passed in the sandbox where the chapters were written (`make course` 36 of 36, three times).
+- **Cause:** `10.0.2.101` is the address that `guestfwd` gives to the web server; only port 80 is forwarded. QEMU's user network tries a connection to any other port of that address on the *host's* network. In the sandbox the host answered with a reset (`-111`), on the GitHub runner the packets were dropped (`-110` after the 3 s of the connect timeout). The test checked the environment, not the kernel.
+- **Fix:** the test asks `10.0.2.2` port 81 (QEMU turns it into the host's loopback, where a port without a listener is refused everywhere); the page of chapter 33 shows that call. Changed in chapters 33–36 (`appproto.rs`).
+- **Test:** the test itself; `make test` of chapters 33–36 passes here, and the CI run after the fix (see `docs/PROGRESS.md`, M62). Chapter 32's test of a closed port at `10.0.2.2` had passed on the runner before.
+- **Remember:** `make course` green in one environment is not proof for another. A test that goes through QEMU's user network may only demand what QEMU itself decides (the `guestfwd` services, the gateway, ARP), never what the host's network decides.
+
 ## Known pitfalls (not bugs, but worth remembering)
 - **The Limine host utility (`limine bios-install`) needs a C compiler** (`gcc`). It is not required for booting the ISO
   in QEMU with `-cdrom`; it is only needed to make the ISO bootable as a hard disk / USB image.

@@ -674,7 +674,7 @@ multicast address, and takes one for 255.255.255.255.
 - `dns NAME tcp 10.0.2.102` against the Python name server: `yak.test`, `www.yak.test` (with one alias), `WWW.YAK.TEST`, `big.yak.test` (five records, the first is taken), `nope.test` (no such name), `trunc.yak.test` (`TruncatedAnswer`), `loop.yak.test` (`Malformed`);
 - `dns yak.test` goes over UDP to 10.0.2.3: the first line says so, the second is *one of three* – the honest ones: "no such name", "no answer in time", or the server's failure 2 – because the host's resolver is not under the test's control;
 - `http` fetches `/`, a 404 (and `/a_b`), the 301, `/nolength`, `/short` (exit 1: "the body is incomplete: 10 of 100 bytes"), `/chunked` (exit 1), `/big` (13893 bytes, 3000 lines, many frames, no frame dropped) – each with the exact output;
-- `http yak.test /host dns-tcp 10.0.2.102` looks the name up and the page says `Host: yak.test`; a closed port is `-111` (`ECONNREFUSED`) and an address nobody has is `-113` (`EHOSTUNREACH`); wrong arguments are `exit 2` with a usage line;
+- `http yak.test /host dns-tcp 10.0.2.102` looks the name up and the page says `Host: yak.test`; a closed port on the host behind QEMU's gateway (`10.0.2.2`) is `-111` (`ECONNREFUSED`) and an address nobody has is `-113` (`EHOSTUNREACH`); wrong arguments are `exit 2` with a usage line;
 - **a hundred pages in a row** lose no frame, no heap and no file table (the first ten make the tables as big as they get).
 
 ## Real transcript
@@ -737,8 +737,8 @@ sh> http 10.0.2.101 /chunked
 http: status 200
 http: the body is chunked - this client does not decode that
 [exit 1]
-sh> http 10.0.2.101:81 /
-http: connect to 10.0.2.101 port 81: -111
+sh> http 10.0.2.2:81 /
+http: connect to 10.0.2.2 port 81: -111
 [exit 1]
 sh> http 10.0.2.77 /
 http: connect to 10.0.2.77 port 80: -113
@@ -788,6 +788,8 @@ How to read the table: the test harness **stops at the first red test**, and the
 the copy that is compiled into the test kernel *and* the program on the test disk (the script runs `make user` and `make programs` before the test and again after the file is put back). Every row but A went red the first time; A is the one that taught something. F is red by *time-out*, which is how an endless loop shows itself in this test harness – there is no better test of "this reader ends" than a message that would make it not end.
 
 ## What can go wrong
+
+- **A closed port of a forwarded address is not refused by QEMU.** The first version of the test asked `10.0.2.101` port 81 (the address of the web server behind `guestfwd`, but only port 80 is forwarded) and expected `-111`. QEMU's user network tries every other port *on the host's network*: in the sandbox where I wrote the chapter the host answered with a reset at once, on a GitHub runner nobody answered and the call ended with `-110` after 3 seconds – the first CI run of this chapter failed in chapters 33 to 36 for that reason (bug #41; the log of the run is the source). The test now asks `10.0.2.2`, which QEMU turns into the host's loopback, where an unused port is refused on every machine (chapter 32's test of a closed port at `10.0.2.2` passed on the runner too). What the kernel does with a reset is tested without QEMU in `tcp.rs`.
 - **The test at the heart of DHCP was a guess.** The first version of the test said the lease lasts 0 seconds (I had not looked); the real server says 86400. A test that asserts what the code does by luck is worse than none – it now asserts the value QEMU gives, in a test that names QEMU.
 - **A broadcast is a promise to many.** A stack that accepts *every* datagram to 255.255.255.255 would answer a TCP SYN to a closed port with a RST *to everybody who sent it* – a broadcast storm waiting. That is why the stack takes the limited broadcast for UDP only, and a test sends a broadcast SYN.
 - **A DNS answer is data from the network, not from a friend.** Everything the reader trusts is checked before it is used: the id, the question, a pointer's direction, a length against what is left, a label against 63, the number of aliases. And the 20000-message test is there because the *next* bug in this code would be one that

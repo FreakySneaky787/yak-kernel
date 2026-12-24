@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.0.0 (2026-12-23)
-The release of the complete course: chapters 1–36 (1.1.0 had chapters 1–20) and the first version of phase E (exercises, diagrams, glossary). **The reference kernel (`kernel/`, `user/`) is the one of 1.1.0** – `git diff v1.1.0..HEAD -- kernel user` shows only the version number; the new major version is for the course, which now goes from the first boot to TCP, DNS, SMEP/SMAP and a test of how the kernel fails. What the course does not have (see `docs/PROGRESS.md`, "Known limitations"): a reader who has worked through it, exercises that ask for a design or a bug hunt, a look at the rendered pages by a person (mdBook builds all 58 pages with 0 broken links, but nobody has looked at them), and a CI run on GitHub for chapters 21–36. Four wrong versions of exercises still pass the tests (`docs/exercises.md`).
+The release of the complete course: chapters 1–36 (1.1.0 had chapters 1–20) and the first version of phase E (exercises, diagrams, glossary). **The reference kernel (`kernel/`, `user/`) is the one of 1.1.0** – `git diff v1.1.0..HEAD -- kernel user` shows only the version number; the new major version is for the course, which now goes from the first boot to TCP, DNS, SMEP/SMAP and a test of how the kernel fails. What the course does not have (see `docs/PROGRESS.md`, "Known limitations"): a reader who has worked through it, exercises that ask for a design or a bug hunt, a look at the rendered pages by a person (mdBook builds all 58 pages with 0 broken links, but nobody has looked at them). The first CI run on GitHub for chapters 21–36 found one test that depended on the host's network (bug #41, fixed). Four wrong versions of exercises still pass the tests (`docs/exercises.md`).
 
 **Course**
 - Chapter 21 – Address spaces and ELF files: a PML4 per program whose upper half is the kernel's (`paging::init`
@@ -68,6 +68,7 @@ The release of the complete course: chapters 1–36 (1.1.0 had chapters 1–20) 
   close it correctly), `Stack::udp_send_step` (waits for ARP without holding the lock), `ping` split into steps; QEMU's built-in TFTP server
   as a real server (`run-qemu.sh` makes `hello.txt` and `numbers.txt`); the program `udp`. Bug #36 (the page tables of the kernel stack area, found by a test that
   counts free frames): fixed in chapter 31 on by `stack::prepare`.
+- Bug #41 (found by the first CI run of the 2.0.0 pull request): a test of chapters 33–36 expected a refusal from the host's network (`-111` from `10.0.2.101:81`), which a GitHub runner answers with silence (`-110`); it asks `10.0.2.2` now.
 - Bug #34 (the console lock held with interrupts on: with one CPU the unit tests of chapter 25 hung in 6 of 6 runs) and
   bug #35 (the same for the page table lock and the frame allocator, once the page fault handler maps pages): fixed in
   chapters 20–30 (#34) and 23–30 (#35), with a test each. Chapter 20 (released in 1.1.0) got the #34 fix after the release, by the

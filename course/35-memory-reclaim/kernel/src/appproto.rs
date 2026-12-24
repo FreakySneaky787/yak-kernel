@@ -675,9 +675,11 @@ fn a_name_is_found_by_dns_and_the_host_header_says_it() {
          http: body of 15 bytes (1 lines), as Content-Length said\n"
     );
     assert_eq!(status, 0);
-    // a port is part of what the Host header says - but the connection to a port where nobody listens is refused
-    let (output, status) = run("http", "10.0.2.101:81 /");
-    assert_eq!(output, "http: connect to 10.0.2.101 port 81: -111\n");
+    // a port is part of what the Host header says - but the connection to a port where nobody listens is refused. The host behind
+    // QEMU's gateway (10.0.2.2 is 127.0.0.1 there) answers a port without a listener with a reset on every machine; a port of 10.0.2.101
+    // that is not forwarded would be tried on the host's network, and whether that is refused or silent (-110) is not for us to say (bug #41)
+    let (output, status) = run("http", "10.0.2.2:81 /");
+    assert_eq!(output, "http: connect to 10.0.2.2 port 81: -111\n");
     assert_eq!(status, 1);
     let (output, _) = run("http", "nope.test / dns-tcp 10.0.2.102");
     assert_eq!(output, "http: nope.test: NoSuchName\n");
