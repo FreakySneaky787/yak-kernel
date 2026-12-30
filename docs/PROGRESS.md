@@ -619,8 +619,9 @@ they make YAK smaller than a production system, but they do not break the promis
   Apply" recommends a notice per file.
 
 ## Next step
-2.0.0 is prepared (M62): version, CHANGELOG, status texts, known limitations; the course has chapters 1–36 and phase E. Next: the pull request is merged, I create the tag `v2.0.0` on the merge commit and publish the
-GitHub release (`docs/RELEASING.md`, steps 6–8); the release workflow attaches the files. After that: an outside reader for the course (still open), and what that reader finds.
+2.0.0 is released (merged, tag `v2.0.0` and GitHub release on 2026-12-24; M62). The course has chapters 1–36 and phase E, and YAK is now in maintenance: no new
+kernel features (only with a chapter, see `docs/GOALS.md`), fixes in all chapters a bug reaches, toolchain and CI kept green. Still open: an outside reader who follows
+the course (pilot: chapters 1–4) and what that reader finds; four wrong exercise versions still pass the tests (`sleep`, `kick-idle-cpu` twice, clearing the xmm registers in `fpu-init`; see `docs/exercises.md`).
 
 **Update 2026-11-27:** chapters 21–23 are written (C21–C23 above; bugs #32 and #33). So far the course ends with chapter
 23; chapters 24 (FPU/SSE state) and 25 (processes) are next in the plan, then 26–36. Chapter 20 got the fix for #32 (and a
