@@ -111,7 +111,7 @@ the kernel starts. The in-kernel tests assume the default 256 MiB.
 - `make soak` runs a long mixed workload; `make stress` runs everything many times (the release gate, about 30 minutes).
 
 ## License
-Copyright (C) 2026 FreakySneaky787 and contributors.
+Copyright (C) 2026-2027 FreakySneaky787 and contributors.
 
 YAK is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public
 License** as published by the Free Software Foundation, either **version 3** of the License, or (at your option) any
